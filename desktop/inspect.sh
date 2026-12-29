@@ -17,4 +17,5 @@ diff -qr .build/linux/resources/app "$root/appimage/squashfs-root/resources/app"
 dpkg-deb -x dist/Gestao3D-"$version"-*.deb "$root/linux"
 diff -qr .build/linux/resources/app "$root/linux/opt/gestao3d/resources/app"
 desktop-file-validate "$root/linux/usr/share/applications/gestao3d.desktop"
+node tests/security/packages.ts
 echo "Payload dos três pacotes verificado"

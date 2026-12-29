@@ -2,8 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export TOOLS="${TOOLS:-/tmp/g3-build}"
-title=$(node -e "import('./program.ts').then(m=>console.log(m.program.name))")
-version=$(node -e "import('./program.ts').then(m=>console.log(m.program.version))")
+title=$(node -e "import('./src/config/program.ts').then(m=>console.log(m.program.name))")
+version=$(node -e "import('./src/config/program.ts').then(m=>console.log(m.program.version))")
 mkdir -p dist .build
 umask 022
 out="$PWD/dist/Gestao3D-$version"

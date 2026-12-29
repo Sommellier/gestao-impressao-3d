@@ -1,4 +1,4 @@
-import { program } from "../program.ts";
+import { program } from "../src/config/program.ts";
 import * as fs from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -46,9 +46,9 @@ copy(
   "NODE-LICENSE.txt",
 );
 for (const f of [
-  "001.sql",
-  "002.sql",
-  "003.sql",
+  "database/migrations/001.sql",
+  "database/migrations/002.sql",
+  "database/migrations/003.sql",
   "release.pub",
   "public/style.css",
   "public/index.html",
@@ -56,7 +56,7 @@ for (const f of [
 ])
   copy(f);
 const backend = await build({
-  entryPoints: ["server.ts"],
+  entryPoints: ["src/server.ts"],
   platform: "node",
   format: "cjs",
   target: "node24",
@@ -66,7 +66,7 @@ const backend = await build({
   metafile: true,
 });
 const frontend = await build({
-  entryPoints: ["app.tsx"],
+  entryPoints: ["src/app.tsx"],
   minify: true,
   bundle: true,
   outfile: join(out, "public/app.js"),

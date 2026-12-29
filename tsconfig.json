@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "noEmit": true,
+    "noUnusedLocals": true,
     "allowImportingTsExtensions": true,
     "target": "ES2024",
     "module": "ESNext",
@@ -9,5 +10,9 @@
     "skipLibCheck": true,
     "esModuleInterop": true
   },
-  "include": ["*.ts", "*.tsx", "desktop/*.ts"]
+  "include": [
+    "src/**/*",
+    "tests/**/*.ts",
+    "scripts/**/*.ts"
+  ]
 }

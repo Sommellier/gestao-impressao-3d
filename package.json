@@ -1,23 +1,27 @@
 {
   "type": "module",
   "scripts": {
-    "start": "node server.ts",
-    "build": "esbuild app.tsx --bundle --outfile=public/desktop.js --minify",
-    "test": "node test.ts",
-    "e2e": "node e2e.ts",
-    "compare": "node compare.ts",
+    "start": "node src/server.ts",
+    "build": "esbuild src/app.tsx --bundle --outfile=public/desktop.js --minify",
+    "test": "node tests/unit/test.ts",
+    "e2e": "node tests/e2e/e2e.ts",
+    "compare": "node scripts/compare.ts",
     "desktop": "bash desktop/package.sh",
-    "desktop:test": "node desktop/smoke.ts",
-    "verify": "node desktop/verify.ts"
+    "desktop:test": "node tests/e2e/smoke.ts",
+    "verify": "node tests/integration/verify.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test:security": "node tests/security/security.test.ts",
+    "test:integration": "node tests/integration/verify.ts \"$(node tests/fixtures/fixture.ts)\"",
+    "check": "npm run typecheck && npm run lint && npm test && npm run test:security && npm run build && npm run e2e",
+    "desktop:prepare": "bash desktop/prepare.sh",
+    "desktop:inspect": "bash desktop/inspect.sh",
+    "release:verify": "node scripts/release/check-signature.mjs"
   },
   "dependencies": {
-    "@sparticuz/chromium": "^158.0.1",
-    "esbuild": "^0.28.2",
     "exceljs": "^4.4.0",
     "jszip": "^3.10.1",
     "lucide-react": "^1.96.0",
-    "playwright": "^1.66.1",
-    "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "saxes": "^5.0.1",
@@ -31,7 +35,11 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.79.0"
+    "typescript-eslint": "^8.79.0",
+    "playwright": "^1.66.1",
+    "@sparticuz/chromium": "^158.0.1",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3"
   },
   "overrides": {
     "unzipper": "0.12.5",

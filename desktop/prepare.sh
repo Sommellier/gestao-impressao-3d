@@ -4,8 +4,9 @@ set -euo pipefail
 export TOOLS="${TOOLS:-/tmp/g3-build}"
 mkdir -p "$TOOLS"
 cd "$TOOLS"
+electron=45.8.2
 for os in linux win32; do
- url="https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-$os-x64.zip"
+ url="https://github.com/electron/electron/releases/download/v${electron}/electron-v${electron}-$os-x64.zip"
  curl -fsSL "$url" -o "$os.zip"
 done
 curl -fsSL https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 -o runtime
@@ -21,5 +22,5 @@ npm install --prefix win-sharp --os=win32 --cpu=x64 --ignore-scripts --no-audit 
 npm install --prefix tools --ignore-scripts --no-audit --no-fund resedit@3.1.1 png-to-ico@3.0.2
 npm install --prefix runtime-node --ignore-scripts --no-audit --no-fund --force node-win-x64@24.24.0 node-linux-x64@24.24.0
 mkdir -p audit
-npm install --prefix audit --package-lock-only --ignore-scripts electron@45.8.2
+npm install --prefix audit --package-lock-only --ignore-scripts electron@"$electron"
 for dir in audit win-sharp runtime-node tools; do npm audit --prefix "$dir" --audit-level=high; done
