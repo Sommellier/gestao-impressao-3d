@@ -1,4 +1,4 @@
-# Backup, restauração e migração · 2.1.0
+# Backup, restauração e migração
 
 ## Onde ficam os dados
 - Linux: `$XDG_DATA_HOME/gestao-impressao-3d` ou, por padrão, `~/.local/share/gestao-impressao-3d`.

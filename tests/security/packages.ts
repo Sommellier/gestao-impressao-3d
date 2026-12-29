@@ -4,7 +4,23 @@ import assert from "node:assert/strict";
 for (const dir of ["linux", "win32"]) {
   const out = ".build/" + dir + "/resources/app";
   const paths = readdirSync(out, { recursive: true, encoding: "utf8" });
-  assert(!paths.some((f) => /\.(db|sqlite|3mf|stl|g3backup|env|key)$/.test(f)));
+  assert(
+    !paths.some((f) =>
+      /\.(db.*|sqlite.*|3mf|stl|g3backup|env|key|pem|pfx|xlsx|jpe?g|webp|log)$/i.test(
+        f,
+      ),
+    ),
+  );
+  for (const name of [
+    "LICENSE",
+    "THIRD_PARTY.md",
+    "LICENSES.txt",
+    "docs/licenses/LGPL-3",
+    "docs/licenses/GPL-3",
+    "release.pub",
+  ]) {
+    assert(readFileSync(join(out, name)).length > 50);
+  }
   for (const f of [
     "main.cjs",
     "public/app.js",

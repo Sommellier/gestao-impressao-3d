@@ -23,7 +23,7 @@ As montagens temporárias ficam em `.build/`, o JavaScript compilado em `public/
 
 ## Validação e limites
 
-Consulte [Testes](TESTES.md). As mudanças de caminhos e referências foram aplicadas em conjunto para manter a compilação coerente. Os testes de atualização usam transporte de teste e o assistente de importação usa um perfil descartável. A execução de uma release oficial entre versões e a instalação nativa no Windows continuam exigindo validação separada.
+Consulte [Testes](TESTING.md). As mudanças de caminhos e referências foram aplicadas em conjunto para manter a compilação coerente. Os testes de atualização usam transporte de teste e o assistente de importação usa um perfil descartável. A execução de uma release oficial entre versões e a instalação nativa no Windows continuam exigindo validação separada.
 
 A janela principal e o controlador HTTP ainda concentram navegação e despacho de operações. Uma divisão posterior deve respeitar os formulários compartilhados, as permissões e a revisão transacional do estado. Não houve mudança no formato de dados ou no número de versão da candidata.
 

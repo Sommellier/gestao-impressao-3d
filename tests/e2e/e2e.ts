@@ -37,6 +37,15 @@ try {
   let fill = (k, v) => p.getByLabel(k, { exact: true }).fill(v),
     click = (k) =>
       p.getByRole("button", { name: k, exact: true }).first().click();
+  const capture = async (name: string) => {
+    if (!process.env.DOCS_SCREENSHOTS) return;
+    await p.mouse.move(1, 1);
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.screenshot({
+      path: "docs/screenshots/" + name + ".png",
+      animations: "disabled",
+    });
+  };
   await fill("Nome completo", "Responsável Teste");
   await fill("Nome de usuário", "admin");
   await p.locator("[name=Senha]").fill(key);
@@ -48,6 +57,10 @@ try {
   await click("Criar conta local");
   const recovery = await p.locator("code").innerText();
   await click("Ir para o login");
+  await capture("login");
+  const demoImage = process.env.DOCS_SCREENSHOTS
+    ? await p.locator(".program img").screenshot()
+    : null;
   await click("Recuperar acesso local");
   await fill("Nome de usuário", "admin");
   await fill("Código de recuperação", recovery);
@@ -67,6 +80,7 @@ try {
   const selectTheme = p.getByLabel("Tema", { exact: true });
   const themeState = () =>
     p.request.get(url + "/appearance").then((x) => x.json());
+  await capture("personalizacao");
   const baseline = await themeState();
   const observer = await p.context().newPage();
   await observer.goto(url);
@@ -202,7 +216,7 @@ try {
   await p.locator("[accept*=jpeg]").setInputFiles({
     name: "a.png",
     mimeType: "image/png",
-    buffer: await p.screenshot(),
+    buffer: demoImage ?? (await p.screenshot()),
   });
   await p.locator("form img").waitFor();
   const printButton = p.getByRole("button", {
@@ -370,13 +384,45 @@ try {
   await p.setViewportSize({ width: 1280, height: 850 });
   await p.reload();
   await click("Coleções");
+  if (process.env.DOCS_SCREENSHOTS) {
+    for (const [i, cor] of ["Azul", "Preto", "Branco"].entries()) {
+      await add("Filamentos", {
+        Código: "F-00" + (i + 1),
+        Aquisição: "2026-12-01",
+        Marca: "Oficina",
+        Cor: cor,
+        Material: "PLA",
+        Original: 1000,
+        Restante: 50,
+        Situação: "Aberto",
+        Valor: 85,
+        Mínimo: 100,
+      });
+    }
+    await p.reload();
+    for (const [menu, name] of [
+      ["Painel", "painel"],
+      ["Produtos", "produtos"],
+      ["Filamentos", "filamentos"],
+      ["Financeiro", "financeiro"],
+      ["Precificação", "precificacao"],
+    ]) {
+      await click(menu);
+      if (menu === "Precificação") {
+        await fill("Peso", "100");
+        await fill("Preço por kg", "85");
+      }
+      await capture(name);
+    }
+    await click("Coleções");
+  }
   await click("Nova coleção");
   await fill("Nome", "Design");
   await fill("Descrição", "Coleção de teste");
   await p.locator("form input[type=file]").setInputFiles({
     name: "capa.png",
     mimeType: "image/png",
-    buffer: await p.screenshot(),
+    buffer: demoImage ?? (await p.screenshot()),
   });
   await p.locator("form img").waitFor();
   await p.locator(".picker select").selectOption("Arte");
@@ -402,6 +448,7 @@ try {
       .then((s) => s.replace(/\s/g, "")),
     "R$9,00",
   );
+  await capture("colecoes");
   const snapshot = (await post("state")).revision;
   const metric = async (label) =>
     p

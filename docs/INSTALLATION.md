@@ -1,4 +1,4 @@
-# Sistema de Gestão de Impressão 3D · 2.1.0
+# Sistema de Gestão de Impressão 3D · 2.1.1
 29/12/2026 • Distribuição local para computadores Intel e AMD de 64 bits.
 
 ## O que baixar
@@ -6,25 +6,25 @@ Escolha somente um arquivo para o seu sistema. Todos incluem o aplicativo, Elect
 
 | Plataforma | Arquivo |
 |---|---|
-| Ubuntu ou Zorin OS, instalação pelo gerenciador de programas | Gestao3D-2.1.0-Linux-amd64.deb |
-| Linux, execução portátil | Gestao3D-2.1.0-Linux-x86_64.AppImage |
-| Windows 10/11 x64, instalação por usuário | Gestao3D-2.1.0-Windows-x64.exe |
+| Zorin OS 18.2, pacote Debian | Gestao3D-2.1.1-Linux-amd64.deb |
+| Linux, execução portátil | Gestao3D-2.1.1-Linux-x86_64.AppImage |
+| Alvo Windows 10/11 x64, instalação por usuário | Gestao3D-2.1.1-Windows-x64.exe |
 
-Antes de instalar, confira o SHA-256 publicado na mesma entrega. Confira a assinatura do manifesto conforme o README. Os executáveis não têm assinatura nativa do sistema operacional. Use somente cópias de procedência conhecida. A verificação de hash detecta alterações, mas depende de uma lista de hashes confiável.
+Antes de instalar, confira o SHA-256 publicado na mesma entrega. Confira a assinatura do manifesto conforme a seção Conferência do download. Os executáveis não têm assinatura nativa do sistema operacional. Use somente cópias de procedência conhecida. A verificação de hash detecta alterações, mas depende de uma lista de hashes confiável.
 
 ## Windows
-1. Confira o arquivo no PowerShell com `Get-FileHash .\Gestao3D-2.1.0-Windows-x64.exe -Algorithm SHA256`.
+1. Confira o arquivo no PowerShell com `Get-FileHash .\Gestao3D-2.1.1-Windows-x64.exe -Algorithm SHA256`.
 2. Feche versões em execução. Abra o EXE e siga o instalador. Se o Windows bloquear a instalação, verifique a origem com o responsável pelo programa e as regras de segurança da máquina.
 3. O instalador grava os binários em `%LOCALAPPDATA%\Programs\Gestao3D` e cria atalhos na área de trabalho e no menu Iniciar. Para remover o programa, use Aplicativos instalados. O desinstalador foi projetado para deixar os dados do usuário intactos.
 4. A integração de impressão procura Bambu Studio em `%ProgramFiles%\Bambu Studio\bambu-studio.exe`. Se necessário, baixe o modelo pelo produto e abra-o manualmente.
 
-O EXE foi construído e inspecionado em Linux. A instalação, o uso e a desinstalação em Windows real ainda precisam de homologação.
+O alvo é Windows x64. A verificação automática de instalação não substitui o teste manual da interface em cada versão do Windows. Consulte o resultado do workflow Instaladores antes de usar.
 
-## Ubuntu e Zorin OS
+## Linux x64
 O DEB é a primeira opção para instalação permanente. Abra o pacote pelo instalador de software da distribuição. Alternativamente, na pasta de downloads use:
 
 ```bash
-sudo apt install ./Gestao3D-2.1.0-Linux-amd64.deb
+sudo apt install ./Gestao3D-2.1.1-Linux-amd64.deb
 ```
 
 Procure o nome do aplicativo no menu. As dependências do ambiente gráfico normalmente já existem no desktop. Uma máquina sem essas bibliotecas pode precisar dos repositórios do sistema para a instalação. Para remover os binários, use o gerenciador de software ou `sudo apt remove gestao-impressao-3d`.
@@ -32,8 +32,8 @@ Procure o nome do aplicativo no menu. As dependências do ambiente gráfico norm
 Para usar a versão portátil, permita a execução do AppImage nas propriedades do arquivo, depois abra-o. Se o ambiente impedir a montagem FUSE, use o modo de extração:
 
 ```bash
-chmod +x Gestao3D-2.1.0-Linux-x86_64.AppImage
-APPIMAGE_EXTRACT_AND_RUN=1 ./Gestao3D-2.1.0-Linux-x86_64.AppImage
+chmod +x Gestao3D-2.1.1-Linux-x86_64.AppImage
+APPIMAGE_EXTRACT_AND_RUN=1 ./Gestao3D-2.1.1-Linux-x86_64.AppImage
 ```
 
 O Bambu Studio é opcional e separado. A integração no Linux usa o Flatpak com.bambulab.BambuStudio. Revise o fatiamento e confirme a impressão manualmente.
@@ -60,3 +60,14 @@ Os arquivos de instalação não armazenam o catálogo. Não apague o diretório
 No login ou em **Configurações → Sobre o programa**, expanda **Atualizações e novidades**. A preferência de consulta ao abrir o login é local ao perfil do computador e começa desligada. Na compilação oficial, a consulta usa a release estável mais recente de um repositório público. Se o repositório ainda não estiver configurado, continue usando o sistema local.
 
 Para uma versão nova, entre como administrador, consulte as novidades em Sobre e confirme **Atualizar aplicativo**. O programa baixa e valida o instalador, cria uma cópia de segurança e informa a pasta. Feche o aplicativo, abra o arquivo conforme as instruções da plataforma e reinicie manualmente. Em Linux portátil, dê permissão de execução à nova AppImage e mantenha a antiga até conferir os dados. O mecanismo não executa scripts recebidos. Em caso de falha de verificação interrompa a instalação. Se uma atualização falhar depois da troca, volte aos binários anteriores e restaure uma cópia compatível conforme BACKUP.md.
+
+## Conferência do download
+
+A assinatura cobre release.json e os três arquivos identificados no manifesto por SHA-256. Obtenha release.pub de fonte confiável e compare sua impressão digital com a divulgada pelo mantenedor por outro canal. Baixe também release.json e release.sig. Com OpenSSL 3, na pasta dos downloads, execute
+
+```bash
+openssl pkeyutl -verify -pubin -inkey release.pub -rawin -in release.json -sigfile release.sig
+sha256sum Gestao3D-*.deb
+```
+
+Troque a extensão no último comando para conferir o AppImage. No Windows use o Get-FileHash descrito acima. Compare o hash com o do seu arquivo dentro do manifesto assinado. Se a assinatura ou o hash não conferir, não instale. Os executáveis não têm assinatura Authenticode.

@@ -126,3 +126,45 @@ test("Distribuição sintética assinada, indisponibilidade, integridade e cance
     process.chdir(original);
   }
 });
+
+test("Identificadores e recuperação de contas locais", () => {
+  const db = new DatabaseSync(":memory:");
+  migrate(db, tmp + "/conta.db");
+  const auth = accounts(db),
+    secret = randomUUID();
+  const user = {
+    Nome: "Teste",
+    Login: "operador",
+    Perfil: "Operação",
+    Senha: secret,
+    Confirmação: secret,
+  };
+  for (const Login of ["", "nome com espaço", "conta'", "a".repeat(51)])
+    assert.throws(() => auth.add({ ...user, Login }));
+  auth.add(user);
+  const record = db
+    .prepare("select algorithm,role,length(hash) bytes from accounts")
+    .get();
+  assert.equal(record.algorithm, "argon2id");
+  assert.equal(record.bytes, 32);
+  assert.equal(record.role, "Operação");
+  assert.throws(() => auth.add({ ...user, Perfil: "Admin" }));
+  assert.equal(
+    db.prepare("select count(*) n from accounts where role='Admin'").get().n,
+    0,
+  );
+  db.close();
+});
+test("Origem da versão, arquitetura e versão estável", async () => {
+  let calls = 0;
+  const read = async () => {
+    calls++;
+    return Buffer.from('{"tag_name":"v8.0.0","prerelease":true}');
+  };
+  for (const repo of ["", "https://example.org", "org/repo/extra"])
+    await update(repo, tmp, () => {}, undefined, read);
+  assert.equal(calls, 0);
+  await assert.rejects(update("demo/app", tmp, () => {}, undefined, read));
+  assert.equal(calls, 1);
+  assert.throws(() => suffix("darwin", "x64", false));
+});

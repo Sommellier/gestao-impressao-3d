@@ -1,0 +1,57 @@
+name: Publicação aprovada
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Tag SemVer aprovada, com prefixo v
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency: publicar
+jobs:
+  tests:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/tests.yml
+  packages:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [tests, packages]
+    environment: distribuicao
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pacotes
+          path: dist
+      - run: |
+          test "$TAG" = "v$(node -p "require('./package.json').version")"
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          grep -F "## ${TAG#v} " CHANGELOG.md
+          (cd dist && sha256sum -c SHA256SUMS)
+      - run: |
+          node scripts/release/sign.mjs
+          node scripts/release/check-signature.mjs
+        env:
+          RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
+      - run: |
+          { date -u +%F; cat CHANGELOG.md; echo; cat dist/SHA256SUMS; } > notas.md
+          version=${TAG#v}
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$TAG" "dist/Gestao3D-$version-Windows-x64.exe" "dist/Gestao3D-$version-Linux-amd64.deb" "dist/Gestao3D-$version-Linux-x86_64.AppImage" dist/release.json dist/release.sig dist/SHA256SUMS release.pub --target "$GITHUB_SHA" --title "$TAG" --notes-file notas.md --draft
+          gh release edit "$TAG" --draft=false --latest
+        env:
+          GH_TOKEN: ${{ github.token }}

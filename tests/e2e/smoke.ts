@@ -33,7 +33,9 @@ for (const fresh of [true, false]) {
     assert.equal(await page.title(), program.name);
     if (process.env.SCREENSHOTS)
       await page.screenshot({
-        path: fresh ? "docs/inicio.png" : "docs/login.png",
+        path: fresh
+          ? "docs/screenshots/inicio.png"
+          : "docs/screenshots/login.png",
         fullPage: true,
       });
     if (!fresh) {
@@ -73,7 +75,10 @@ for (const fresh of [true, false]) {
       .filter({ hasText: "Instalação independente" })
       .waitFor();
     if (process.env.SCREENSHOTS)
-      await page.screenshot({ path: "docs/painel.png", fullPage: true });
+      await page.screenshot({
+        path: "docs/screenshots/painel.png",
+        fullPage: true,
+      });
     await click("Backup e restauração");
     await click("Criar backup");
     await page.getByText("Backup criado e verificado.").waitFor();

@@ -16,7 +16,10 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run test:security && npm run build && npm run e2e",
     "desktop:prepare": "bash desktop/prepare.sh",
     "desktop:inspect": "bash desktop/inspect.sh",
-    "release:verify": "node scripts/release/check-signature.mjs"
+    "release:verify": "node scripts/release/check-signature.mjs",
+    "format:check": "prettier --check src scripts tests desktop .github package.json tsconfig.json",
+    "coverage": "node --experimental-test-coverage --test-coverage-lines=65 --test-coverage-include='src/**/*.ts' --test tests/unit/test.ts tests/security/security.test.ts",
+    "screenshots": "DOCS_SCREENSHOTS=1 node tests/e2e/e2e.ts"
   },
   "dependencies": {
     "exceljs": "^4.4.0",
@@ -28,21 +31,22 @@
     "sharp": "^0.35.6"
   },
   "name": "gestao-impressao-3d",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "devDependencies": {
+    "@sparticuz/chromium": "^158.0.1",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^9.39.5",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.79.0",
-    "playwright": "^1.66.1",
-    "@sparticuz/chromium": "^158.0.1",
     "esbuild": "^0.28.2",
-    "prettier": "^3.10.3"
+    "eslint": "^10.17.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0"
   },
   "overrides": {
     "unzipper": "0.12.5",
     "uuid": "11.1.1"
-  }
+  },
+  "license": "MIT"
 }

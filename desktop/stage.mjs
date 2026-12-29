@@ -32,6 +32,9 @@ write(
     main: "main.cjs",
   }),
 );
+copy("LICENSE");
+copy("THIRD_PARTY.md");
+copy("docs/licenses");
 copy("desktop/main.cjs", "main.cjs");
 copy("desktop/bridge.cjs", "bridge.cjs");
 const nodeFolder = join(
@@ -61,7 +64,7 @@ const backend = await build({
   format: "cjs",
   target: "node24",
   bundle: true,
-  external: ["sharp","@aws-sdk/client-s3"],
+  external: ["sharp", "@aws-sdk/client-s3"],
   outfile: join(out, "server.cjs"),
   metafile: true,
 });
@@ -84,7 +87,7 @@ let legal = "";
 for (const dir of licenses) {
   for (const f of fs
     .readdirSync(dir)
-    .filter((x) => /^licen[cs]e(\.(md|txt))?$/i.test(x)))
+    .filter((x) => /^(?:licen[cs]e|notice|copying)(\.(md|txt))?$/i.test(x)))
     legal += dir + "\n" + fs.readFileSync(join(dir, f), "utf8") + "\n";
 }
 write("LICENSES.txt", legal);

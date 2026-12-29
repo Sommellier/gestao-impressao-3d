@@ -1,4 +1,4 @@
-# Avaliação defensiva · candidata 2.1.0
+# Registro histórico da avaliação defensiva · candidata 2.1.0
 
 Revisão local em Linux x64 com referências ao [OWASP Top 10](https://owasp.org/Top10/), [ASVS](https://owasp.org/www-project-application-security-verification-standard/) e [segurança no Electron](https://www.electronjs.org/docs/latest/tutorial/security). Escopo limitado ao código do aplicativo, configuração de distribuição e perfis de teste. A análise não certifica conformidade nem ausência de vulnerabilidades.
 

@@ -1,13 +1,9 @@
-name: Verificar e distribuir
+name: Instaladores
 on:
   push:
+    branches-ignore: ["dependabot/**"]
   pull_request:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: Versão aprovada com prefixo v
-        required: true
-        type: string
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -17,48 +13,49 @@ jobs:
     env:
       RELEASE_REPOSITORY: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.24.0
+          package-manager-cache: false
       - run: |
           sudo apt-get update
-          sudo apt-get install -y gitleaks squashfs-tools desktop-file-utils p7zip-full xvfb libgtk-3-0t64 libnss3 libasound2t64
-          gitleaks detect --redact --log-opts=--all
+          sudo apt-get install -y squashfs-tools desktop-file-utils p7zip-full xvfb libgtk-3-0t64 libnss3 libasound2t64
           npm ci
-          npm audit --audit-level=high
-          npm run check
+          npm run build
       - run: |
           bash desktop/prepare.sh
           bash desktop/package.sh
           bash desktop/inspect.sh
           db=$(node tests/fixtures/fixture.ts)
-          node tests/integration/verify.ts "$db"
           dpkg-deb -x dist/*.deb .build/check
           xvfb-run -a node tests/e2e/smoke.ts .build/check/opt/gestao3d/gestao3d
           APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node tests/e2e/smoke.ts dist/*.AppImage
           xvfb-run -a node tests/e2e/import-test.ts "$db" .build/check/opt/gestao3d/gestao3d
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
         with:
           name: pacotes
           path: dist/
           retention-days: 3
   windows:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request'
     needs: checks
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: pacotes
       - shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           $exe = (Get-ChildItem *.exe).FullName
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash
+          if (!(Select-String -Path SHA256SUMS -SimpleMatch "$hash  $(Split-Path $exe -Leaf)")) { throw 'Integridade' }
           if ((Start-Process $exe -ArgumentList /S -Wait -PassThru).ExitCode -ne 0) { throw 'Instalação' }
           $dir = "$env:LOCALAPPDATA\Programs\Gestao3D"
           $app = Start-Process "$dir\Gestao3D.exe" -PassThru
@@ -68,36 +65,3 @@ jobs:
           $app.CloseMainWindow()
           if (!$app.WaitForExit(15000)) { throw 'Fechamento' }
           if ((Start-Process "$dir\Desinstalar.exe" -ArgumentList /S -Wait -PassThru).ExitCode -ne 0) { throw 'Desinstalação' }
-  release:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: [checks, windows]
-    environment: distribuicao
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    env:
-      TAG: ${{ inputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24.24.0
-      - uses: actions/download-artifact@v4
-        with:
-          name: pacotes
-          path: dist
-      - run: |
-          test "$TAG" = "v$(node -p "require('./package.json').version")"
-          (cd dist && sha256sum -c SHA256SUMS)
-          node scripts/release/sign.mjs
-          node scripts/release/check-signature.mjs
-        env:
-          RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
-      - run: |
-          { date -u +%F; cat CHANGELOG.md; echo; cat dist/SHA256SUMS; } > notas.md
-          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TAG" --notes-file notas.md --draft
-          gh release edit "$TAG" --draft=false --latest
-        env:
-          GH_TOKEN: ${{ github.token }}
