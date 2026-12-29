@@ -1,0 +1,165 @@
+import { createHash, verify } from "node:crypto";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  statfsSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { program } from "./program.ts";
+import assert from "node:assert/strict";
+
+export function newer(candidate: string, current = program.version) {
+  const parts = (v: string) => {
+    assert(/^(0|[1-9]\d{0,7})(\.(0|[1-9]\d{0,7})){2}$/.test(v));
+    return v.split(".").map(Number);
+  };
+  const a = parts(candidate),
+    b = parts(current);
+  return (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) > 0;
+}
+export function suffix(platform: string, arch: string, portable: boolean) {
+  assert(arch === "x64" && ["linux", "win32"].includes(platform));
+  return platform === "win32"
+    ? "Windows-x64.exe"
+    : portable
+      ? "Linux-x86_64.AppImage"
+      : "Linux-amd64.deb";
+}
+export function authenticate(
+  bytes: Buffer,
+  signature: Buffer,
+  key: string,
+  version: string,
+  file: string,
+) {
+  assert(verify(null, bytes, key, signature));
+  const m = JSON.parse(bytes.toString());
+  assert(
+    m.version === version &&
+      newer(version) &&
+      m.id === program.id &&
+      typeof m.notes === "string",
+  );
+  const item = m.files[file];
+  assert(
+    /^[a-f0-9]{64}$/.test(item.sha256) &&
+      Number.isSafeInteger(item.size) &&
+      item.size > 0 &&
+      item.size <= 400 * 1024 * 1024,
+  );
+  return {
+    notes: m.notes.slice(0, 4000),
+    ...{ size: item.size, sha256: item.sha256 },
+  };
+}
+export async function getBytes(url: string, max: number) {
+  for (let i = 0; i < 3; i++) {
+    const u = new URL(url);
+    assert(
+      u.protocol === "https:" &&
+        [
+          "api.github.com",
+          "github.com",
+          "release-assets.githubusercontent.com",
+          "objects.githubusercontent.com",
+        ].includes(u.host),
+    );
+    const r = await fetch(u, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(max > 1000000 ? 300000 : 15000),
+      headers: { "User-Agent": "Gestao3D" },
+    });
+    if ([301, 302, 307, 308].includes(r.status)) {
+      await r.body?.cancel();
+      url = r.headers.get("location")!;
+      continue;
+    }
+    assert(r.ok && r.body && Number(r.headers.get("content-length")) <= max);
+    const chunks = [];
+    let total = 0;
+    for await (const chunk of r.body) {
+      total += chunk.length;
+      assert(total <= max);
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks);
+  }
+  throw Error("Origem indisponível");
+}
+export async function update(
+  repo: string,
+  home: string,
+  save: () => unknown,
+  requested?: string,
+  read = getBytes,
+) {
+  if (!/^[\w-]+\/[\w-][\w.-]*$/.test(repo))
+    return {
+      message: "Repositório oficial ainda não configurado nesta compilação.",
+    };
+  const release = JSON.parse(
+    (
+      await read(
+        "https://api.github.com/repos/" + repo + "/releases/latest",
+        1000000,
+      )
+    ).toString(),
+  );
+  assert(
+    !release.draft && !release.prerelease && /^v\d/.test(release.tag_name),
+  );
+  const version = release.tag_name.slice(1);
+  if (!newer(version)) {
+    assert(!requested);
+    return { message: "Nenhuma versão estável mais recente." };
+  }
+  const file =
+    "Gestao3D-" +
+    version +
+    "-" +
+    suffix(process.platform, process.arch, !!process.env.APPIMAGE);
+  const asset = (name: string, max: number) =>
+    read(
+      "https://github.com/" +
+        repo +
+        "/releases/download/v" +
+        version +
+        "/" +
+        name,
+      max,
+    );
+  const { notes, sha256, size } = authenticate(
+    await asset("release.json", 64000),
+    await asset("release.sig", 128),
+    readFileSync("release.pub", "utf8"),
+    version,
+    file,
+  );
+  if (!requested) return { version, notes, file };
+  assert(requested === version);
+  const folder = join(home, "Atualizacoes");
+  mkdirSync(folder, { recursive: true, mode: 0o700 });
+  const info = statfsSync(folder);
+  assert(info.bavail * info.bsize > size);
+  const bytes = await asset(file, size);
+  assert(
+    bytes.length === size &&
+      createHash("sha256").update(bytes).digest("hex") === sha256,
+  );
+  const target = join(mkdtempSync(join(folder, "v" + version + "-")), file);
+  writeFileSync(target, bytes, { flag: "wx", mode: 0o600 });
+  try {
+    save();
+  } catch (e) {
+    unlinkSync(target);
+    throw e;
+  }
+  return {
+    message:
+      "Backup criado. Feche o aplicativo, instale o arquivo verificado e reabra o programa. Arquivo em " +
+      target,
+  };
+}

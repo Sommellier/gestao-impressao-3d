@@ -1,0 +1,108 @@
+name: Verificar e distribuir
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versão aprovada com prefixo v
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RELEASE_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y gitleaks squashfs-tools desktop-file-utils p7zip-full xvfb libgtk-3-0t64 libnss3 libasound2t64
+          gitleaks detect --redact --log-opts=--all
+          npm ci
+          npm audit --audit-level=high
+          npx tsc
+          npx eslint .
+          npm run build
+          npm test
+          node security.test.ts
+          node e2e.ts
+      - run: |
+          bash desktop/prepare.sh
+          bash desktop/package.sh
+          bash desktop/inspect.sh
+          db=$(node desktop/fixture.ts)
+          node desktop/verify.ts "$db"
+          dpkg-deb -x dist/*.deb .build/check
+          xvfb-run -a node desktop/smoke.ts .build/check/opt/gestao3d/gestao3d
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node desktop/smoke.ts dist/*.AppImage
+          xvfb-run -a node desktop/import-test.ts "$db" .build/check/opt/gestao3d/gestao3d
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: pacotes
+          path: dist/
+          retention-days: 3
+  windows:
+    if: github.event_name == 'workflow_dispatch'
+    needs: checks
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pacotes
+      - shell: pwsh
+        run: |
+          $exe = (Get-ChildItem *.exe).FullName
+          if ((Start-Process $exe -ArgumentList /S -Wait -PassThru).ExitCode -ne 0) { throw 'Instalação' }
+          $dir = "$env:LOCALAPPDATA\Programs\Gestao3D"
+          $app = Start-Process "$dir\Gestao3D.exe" -PassThru
+          Start-Sleep 12
+          $app.Refresh()
+          if ($app.HasExited -or !$app.MainWindowHandle -or !(Test-Path "$env:LOCALAPPDATA\gestao-impressao-3d\gestao.db")) { throw 'Inicialização' }
+          $app.CloseMainWindow()
+          if (!$app.WaitForExit(15000)) { throw 'Fechamento' }
+          if ((Start-Process "$dir\Desinstalar.exe" -ArgumentList /S -Wait -PassThru).ExitCode -ne 0) { throw 'Desinstalação' }
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [checks, windows]
+    environment: distribuicao
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: pacotes
+          path: dist
+      - run: |
+          test "$TAG" = "v$(node -p "require('./package.json').version")"
+          (cd dist && sha256sum -c SHA256SUMS)
+          node desktop/sign.mjs
+          node desktop/check-signature.mjs
+        env:
+          RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
+      - run: |
+          { date -u +%F; cat CHANGELOG.md; echo; cat dist/SHA256SUMS; } > notas.md
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "$TAG" --notes-file notas.md --draft
+          gh release edit "$TAG" --draft=false --latest
+        env:
+          GH_TOKEN: ${{ github.token }}

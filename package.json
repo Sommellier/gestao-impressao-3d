@@ -1,0 +1,40 @@
+{
+  "type": "module",
+  "scripts": {
+    "start": "node server.ts",
+    "build": "esbuild app.tsx --bundle --outfile=public/desktop.js --minify",
+    "test": "node test.ts",
+    "e2e": "node e2e.ts",
+    "compare": "node compare.ts",
+    "desktop": "bash desktop/package.sh",
+    "desktop:test": "node desktop/smoke.ts",
+    "verify": "node desktop/verify.ts"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "esbuild": "^0.28.2",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.1",
+    "lucide-react": "^1.96.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "saxes": "^5.0.1",
+    "sharp": "^0.35.6"
+  },
+  "name": "gestao-impressao-3d",
+  "version": "2.1.0",
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0"
+  },
+  "overrides": {
+    "unzipper": "0.12.5",
+    "uuid": "11.1.1"
+  }
+}

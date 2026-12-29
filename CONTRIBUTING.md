@@ -1,0 +1,2 @@
+# Contribuir
+Combine previamente o escopo e os direitos de uso com o proprietário. Trabalhe em branch separada, apenas com dados sintéticos. Siga TESTES.md. Inclua teste de regressão, documentação e entrada no histórico. Use npm version com --no-git-tag-version e escolha major para incompatibilidades, minor para recursos compatíveis ou patch para correções. A versão de package.json alimenta a interface e os instaladores. Revise o diff e execute Gitleaks antes de enviar. Nunca inclua arquivos de produção ou chaves.
