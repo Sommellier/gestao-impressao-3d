@@ -1,6 +1,6 @@
 # Histórico
 
-## 2.1.1 · candidata à primeira distribuição pública
+## 2.1.1 · primeira distribuição pública
 Licença MIT para o código próprio, avisos de terceiros nos instaladores, guias de instalação e contribuição, capturas com dados de demonstração e CI separada da publicação. O aplicativo avisa quando ainda não há versão estável. Correções na verificação das dependências e na validação dos pacotes. Sem mudança de esquema ou das regras de preço.
 
 ## 2.1.0 · candidata preparada em 29/12/2026

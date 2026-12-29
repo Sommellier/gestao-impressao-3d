@@ -72,19 +72,26 @@ jobs:
         env:
           RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
       - run: |
+          gh release download "$TAG" --pattern Fontes-nativas.tar --dir dist
+          (cd dist && sha256sum -c ../scripts/release/fontes.sha256)
+          cat scripts/release/fontes.sha256 >> dist/SHA256SUMS
           {
             date -u +%F
             awk -v v="${TAG#v}" '/^## / {show=($2==v);next} show' CHANGELOG.md
             echo "[Instalação](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/usuario/INSTALACAO.md)"
+            echo
+            echo "Windows x64 — EXE. Linux x64 — DEB ou AppImage."
+            echo
+            echo "Fontes-nativas.tar inclui fontes e patches de libvips, FFmpeg e dependências. [Licenças e reconstrução](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/seguranca/TERCEIROS.md)"
             echo '~~~'
             cat dist/SHA256SUMS
             echo '~~~'
           } > notas.md
           version=${TAG#v}
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$TAG" "dist/Gestao3D-$version-Windows-x64.exe" "dist/Gestao3D-$version-Linux-amd64.deb" "dist/Gestao3D-$version-Linux-x86_64.AppImage" dist/release.json dist/release.sig dist/SHA256SUMS release.pub --target "$GITHUB_SHA" --title "$TAG" --notes-file notas.md --draft
+          gh release upload "$TAG" "dist/Gestao3D-$version-Windows-x64.exe" "dist/Gestao3D-$version-Linux-amd64.deb" "dist/Gestao3D-$version-Linux-x86_64.AppImage" dist/release.json dist/release.sig dist/SHA256SUMS release.pub
           gh release view "$TAG" --json tagName,targetCommitish,isDraft,isPrerelease,assets | node scripts/release/verify-assets.mjs draft
-          gh release edit "$TAG" --draft=false --latest
+          gh release edit "$TAG" --notes-file notas.md --draft=false --latest
         env:
           GH_TOKEN: ${{ github.token }}
       - run: node scripts/release/verify-assets.mjs public

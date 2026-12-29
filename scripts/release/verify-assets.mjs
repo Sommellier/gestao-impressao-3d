@@ -14,6 +14,7 @@ const files = [
   "release.sig",
   "release.pub",
   "SHA256SUMS",
+  "Fontes-nativas.tar",
 ];
 const hash = (b) => "sha256:" + createHash("sha256").update(b).digest("hex");
 function check(assets) {
