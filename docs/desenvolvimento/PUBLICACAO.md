@@ -9,7 +9,7 @@ Uma execução verde de **Instaladores** confirma que o pacote passou pelos ensa
 - [ ] Execute [os testes](TESTES.md), incluindo migração, instalação limpa e restauração. Revise a privacidade das telas, pacotes e logs. Corrija alertas altos e críticos.
 - [ ] Confira os [avisos de terceiros](../seguranca/TERCEIROS.md), as fontes correspondentes dos componentes LGPL e as instruções de reconstrução. Não aprove a distribuição se houver pendências.
 - [ ] Envie um pull request. A main exige Testes e seguranca e Pacotes Linux do GitHub Actions, branch atualizada e conversas resolvidas. O teste de cobertura impõe 70% no escopo documentado. A main não admite exclusão ou push forçado. As tags v* permitem criação, mas não alteração nem exclusão.
-- [ ] Confira a revisão independente do ambiente distribuicao, limitada à branch main, sem autoaprovação ou bypass administrativo. A chave RELEASE_KEY só deve existir nesse ambiente. Confira a correspondência com release.pub e comunique a impressão digital por canal independente.
+- [ ] Confira a aprovação obrigatória de Sommellier no ambiente distribuicao, limitado à main e sem bypass administrativo. A chave RELEASE_KEY só deve existir nesse ambiente. Confira a correspondência com release.pub e comunique a impressão digital por canal independente.
 
 ## Montagem local
 
@@ -29,9 +29,11 @@ Não ignore divergências dos hashes de Electron ou AppImage. Somente o respons�
 
 ## Autorizar e conferir
 
-1. Uma pessoa com permissão de escrita distinta do revisor inicia **Actions → Publicação aprovada → Run workflow** na main. Digite v seguido da versão de package.json e confirme a conferência das licenças somente após concluir a revisão. Se não existir um segundo responsável autorizado, pare aqui.
-2. Os workflows de testes e pacotes são executados novamente. O Windows verifica o hash, instala, abre e desinstala. O revisor confere o commit, os resultados e o conteúdo antes de aprovar o ambiente. Não aprove uma execução iniciada por você.
-3. O job aprovado valida a versão, hashes e assinatura. Ele usa apenas a entrada daquela versão no histórico, cria a tag a partir do commit verificado, envia os anexos e confere o rascunho. Em seguida publica a versão estável na mesma execução.
+Antes do PR, prepare Fontes-nativas.tar com fontes e patches das versões distribuídas, origens.tsv, licenças, instruções e hashes internos. Registre o hash com `sha256sum Fontes-nativas.tar > scripts/release/fontes.sha256`. Após integrar, crie um rascunho com apenas esse arquivo usando `gh release create "$TAG" Fontes-nativas.tar --draft --target "$(git rev-parse origin/main)" --title "$TAG" --notes "Preparação"`. Defina TAG com o prefixo v. Não publique pela interface. A automação valida o hash, anexa os binários e verifica o conjunto antes de tornar o rascunho público.
+
+1. Sommellier ou outra pessoa com permissão de escrita inicia **Actions → Publicação aprovada → Run workflow** na main. Digite v seguido da versão de package.json e confirme a conferência das licenças somente após concluir a revisão.
+2. Os workflows de testes e pacotes são executados novamente. O Windows verifica o hash, instala, abre e desinstala. O revisor confere o commit, os resultados e o conteúdo antes de aprovar o ambiente. Sommellier pode aprovar a própria execução após conferir os resultados.
+3. O job aprovado valida a versão, hashes e assinatura. Ele usa apenas a entrada daquela versão no histórico, envia os anexos e confere o rascunho preparado. Em seguida publica a versão estável na mesma execução.
 4. Confira a [página estável](https://github.com/Sommellier/gestao-impressao-3d/releases/latest). O fluxo testa os links públicos e a API sem autenticação após publicar. Verifique também a consulta, o download, o backup, a instalação e o reinício em uma versão anterior com dados descartáveis.
 5. Se o ensaio posterior falhar, investigue imediatamente. A falha não remove automaticamente a publicação. Suspenda a distribuição afetada, preserve evidências e prepare uma correção com versão superior. Não reaproveite uma tag protegida.
 

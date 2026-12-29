@@ -56,10 +56,10 @@ As telas foram capturadas no aplicativo com um perfil temporário e dados de dem
 [Consultar a versão estável mais recente](https://github.com/Sommellier/gestao-impressao-3d/releases/latest)
 
 <!-- estado-inicio -->
-**Se a lista estiver vazia, ainda não há uma versão estável para baixar.** A primeira publicação exige revisão das licenças das bibliotecas e aprovação da distribuição por uma pessoa diferente de quem inicia o processo. Os arquivos de código-fonte e os pacotes temporários de teste não são instaladores oficiais.
+**Se a lista estiver vazia, ainda não há uma versão estável para baixar.** Os arquivos de código-fonte e os pacotes temporários de teste não são instaladores oficiais.
 <!-- estado-fim -->
 
-Quando houver uma versão marcada como **Latest**, abra **Assets** e escolha um arquivo para seu computador de 64 bits.
+Na versão marcada como **Latest**, abra **Assets** e escolha um arquivo para seu computador de 64 bits.
 
 | Se você usa | Escolha | Como instalar |
 | --- | --- | --- |

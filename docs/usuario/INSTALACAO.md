@@ -9,6 +9,7 @@ Quando houver uma versão, expanda **Assets** e baixe apenas um instalador para 
 | **.exe** | Para instalar no Windows com atalhos na área de trabalho e no menu Iniciar. |
 | **.deb** | Para instalar em Linux compatível com Debian e gerenciar o programa pelo sistema. |
 | **.AppImage** | Para abrir um arquivo executável no Linux sem instalar o pacote no sistema. |
+| **Fontes-nativas.tar** | Fontes, patches, licenças e instruções para reconstruir as bibliotecas. Não é necessário para instalar. |
 | **Source code** em ZIP ou tar.gz | Para quem quer ler ou compilar o projeto. Não abre o aplicativo. |
 | **SHA256SUMS** | Lista de hashes para conferir os downloads daquela versão. |
 | **release.json**, **release.sig** e **release.pub** | Manifesto com versão, tamanhos e hashes, assinatura digital e chave pública. Não são instaladores. |
