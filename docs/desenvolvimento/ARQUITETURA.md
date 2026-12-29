@@ -11,7 +11,7 @@ O processo principal em `desktop/main.cjs` cria uma janela Electron com isolamen
 
 ## Limites de confiança
 
-As migrações em `database/migrations` são executadas em ordem numa transação. A versão do banco é independente da versão semântica do aplicativo. As rotinas de backup e recuperação ficam em `src/services/local-storage.ts`. O diretório de dados está descrito no [manual](BACKUP.md).
+As migrações em `database/migrations` são executadas em ordem numa transação. A versão do banco é independente da versão semântica do aplicativo. As rotinas de backup e recuperação ficam em `src/services/local-storage.ts`. O diretório de dados está descrito no [manual](../usuario/BACKUP.md).
 
 O processo desktop escolhe arquivos e pastas nos diálogos do sistema. A consulta opcional ao GitHub é realizada pelo serviço de atualização. O pacote verificado não é executado pela API. A impressão depende de um programa externo separado.
 

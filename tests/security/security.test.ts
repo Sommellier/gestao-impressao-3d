@@ -168,3 +168,17 @@ test("Origem da versão, arquitetura e versão estável", async () => {
   assert.equal(calls, 1);
   assert.throws(() => suffix("darwin", "x64", false));
 });
+
+import { ReleaseNotFound } from "../../src/services/updates.ts";
+test("Consulta sem release estável preserva o uso local e não inicia a instalação", async () => {
+  const unavailable = async () => {
+    throw new ReleaseNotFound();
+  };
+  const never = () => assert.fail("Backup inesperado");
+  const response = await update("demo/app", tmp, never, undefined, unavailable);
+  assert.match(response.message, /Nenhuma versão estável/);
+  await assert.rejects(
+    update("demo/app", tmp, never, "9.0.0", unavailable),
+    ReleaseNotFound,
+  );
+});

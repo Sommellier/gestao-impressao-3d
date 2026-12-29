@@ -2,6 +2,11 @@ name: Publicação aprovada
 on:
   workflow_dispatch:
     inputs:
+      licencas_conferidas:
+        description: Fontes correspondentes e obrigações de terceiros conferidas
+        required: true
+        type: boolean
+        default: false
       version:
         description: Tag SemVer aprovada, com prefixo v
         required: true
@@ -10,10 +15,29 @@ permissions:
   contents: read
 concurrency: publicar
 jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test "$LICENSES" = true
+          test "$TAG" = "v$(node -p "require('./package.json').version")"
+          [[ "$TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG")
+          jq -e --arg tag "refs/tags/$TAG" 'all(.[]; .ref != $tag)' <<< "$refs"
+        env:
+          LICENSES: ${{ inputs.licencas_conferidas }}
+          TAG: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
   tests:
+    needs: preflight
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/tests.yml
   packages:
+    needs: preflight
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
   release:
@@ -48,10 +72,19 @@ jobs:
         env:
           RELEASE_KEY: ${{ secrets.RELEASE_KEY }}
       - run: |
-          { date -u +%F; cat CHANGELOG.md; echo; cat dist/SHA256SUMS; } > notas.md
+          {
+            date -u +%F
+            awk -v v="${TAG#v}" '/^## / {show=($2==v);next} show' CHANGELOG.md
+            echo "[Instalação](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/usuario/INSTALACAO.md)"
+            echo '~~~'
+            cat dist/SHA256SUMS
+            echo '~~~'
+          } > notas.md
           version=${TAG#v}
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           gh release create "$TAG" "dist/Gestao3D-$version-Windows-x64.exe" "dist/Gestao3D-$version-Linux-amd64.deb" "dist/Gestao3D-$version-Linux-x86_64.AppImage" dist/release.json dist/release.sig dist/SHA256SUMS release.pub --target "$GITHUB_SHA" --title "$TAG" --notes-file notas.md --draft
+          gh release view "$TAG" --json tagName,targetCommitish,isDraft,isPrerelease,assets | node scripts/release/verify-assets.mjs draft
           gh release edit "$TAG" --draft=false --latest
         env:
           GH_TOKEN: ${{ github.token }}
+      - run: node scripts/release/verify-assets.mjs public

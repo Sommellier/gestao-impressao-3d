@@ -48,6 +48,8 @@ export function authenticate(
     ...{ size: item.size, sha256: item.sha256 },
   };
 }
+export class ReleaseNotFound extends Error {}
+
 export async function getBytes(url: string, max: number) {
   for (let i = 0; i < 3; i++) {
     const u = new URL(url);
@@ -69,6 +71,14 @@ export async function getBytes(url: string, max: number) {
       await r.body?.cancel();
       url = r.headers.get("location")!;
       continue;
+    }
+    if (
+      r.status === 404 &&
+      u.host === "api.github.com" &&
+      u.pathname.endsWith("/releases/latest")
+    ) {
+      await r.body?.cancel();
+      throw new ReleaseNotFound();
     }
     assert(r.ok && r.body && Number(r.headers.get("content-length")) <= max);
     const chunks = [];
@@ -93,14 +103,24 @@ export async function update(
     return {
       message: "Repositório oficial ainda não configurado nesta compilação.",
     };
-  const release = JSON.parse(
-    (
-      await read(
-        "https://api.github.com/repos/" + repo + "/releases/latest",
-        1000000,
-      )
-    ).toString(),
-  );
+  let release;
+  try {
+    release = JSON.parse(
+      (
+        await read(
+          "https://api.github.com/repos/" + repo + "/releases/latest",
+          1000000,
+        )
+      ).toString(),
+    );
+  } catch (error) {
+    if (!requested && error instanceof ReleaseNotFound)
+      return {
+        message:
+          "Nenhuma versão estável disponível no GitHub. Você pode continuar usando o aplicativo.",
+      };
+    throw error;
+  }
   assert(
     !release.draft && !release.prerelease && /^v\d/.test(release.tag_name),
   );

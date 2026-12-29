@@ -1,13 +1,14 @@
 name: Testes
 on:
   push:
-    branches-ignore: ["dependabot/**"]
+    branches: [main]
   pull_request:
   workflow_call:
 permissions:
   contents: read
 jobs:
   checks:
+    name: Testes e seguranca
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -28,6 +29,7 @@ jobs:
           npm ci
           npm audit --audit-level=high
           npm run format:check
+          npm run docs:check
           npm run check
           npm run test:integration
           npm run coverage

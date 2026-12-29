@@ -5,7 +5,7 @@ export const program = {
   date: "29/12/2026",
   id: "gestao-impressao-3d",
   changes: [
-    "2.1.1 • Avisos de licença, validação da distribuição e documentação para instalação.",
+    "2.1.1 • Consulta sem versão publicada, verificação de pacotes e guias de instalação.",
     "2.1.0 • Consulta de versões e download com assinatura verificada.",
     "2.0.0 • Instalação local, assistente, recuperação e backups protegidos.",
     "1.1.0 • Personalização da empresa.",

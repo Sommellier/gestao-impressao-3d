@@ -20,7 +20,7 @@ A proposta é permitir que pessoas e pequenas empresas cuidem da própria opera�
 
 O perfil pertence ao usuário do sistema operacional. Computadores diferentes têm bases independentes. O DEB e o AppImage abertos pela mesma conta no Linux compartilham a base, inclusive após uma atualização. Não há sincronização automática.
 
-O GitHub hospeda o código, a documentação e as versões distribuídas. A internet é necessária para baixar arquivos, consultar atualizações e usar integrações externas opcionais. O banco em uso não é criptografado pelo aplicativo. Veja [privacidade](docs/PRIVACY.md) e [backup](docs/BACKUP.md).
+O GitHub hospeda o código, a documentação e as versões distribuídas. A internet é necessária para baixar arquivos, consultar atualizações e usar integrações externas opcionais. O banco em uso não é criptografado pelo aplicativo. Veja [privacidade](docs/seguranca/PRIVACIDADE.md) e [backup](docs/usuario/BACKUP.md).
 
 ## Funcionalidades
 
@@ -53,50 +53,35 @@ As telas foram capturadas no aplicativo com um perfil temporário e dados de dem
 
 ## Como baixar
 
-1. Abra [Releases](https://github.com/Sommellier/gestao-impressao-3d/releases). Se a lista estiver vazia, a primeira distribuição ainda está em preparação.
-2. Escolha a versão marcada como **Latest**. Evite versões de prévia se usar o programa para trabalhar.
-3. Expanda **Assets** e escolha um único instalador na tabela abaixo. Os arquivos chamados **Source code** são destinados a desenvolvedores.
-4. Confira o arquivo conforme o [guia de instalação](docs/INSTALLATION.md), abra o instalador e siga as instruções. Não é necessário instalar Git ou Node.js.
+[Consultar a versão estável mais recente](https://github.com/Sommellier/gestao-impressao-3d/releases/latest)
 
-| Plataforma | Arquivo em Assets | Como abrir |
+<!-- estado-inicio -->
+**Se a lista estiver vazia, ainda não há uma versão estável para baixar.** A primeira publicação exige revisão das licenças das bibliotecas e aprovação da distribuição por uma pessoa diferente de quem inicia o processo. Os arquivos de código-fonte e os pacotes temporários de teste não são instaladores oficiais.
+<!-- estado-fim -->
+
+Quando houver uma versão marcada como **Latest**, abra **Assets** e escolha um arquivo para seu computador de 64 bits.
+
+| Se você usa | Escolha | Como instalar |
 | --- | --- | --- |
-| Linux x64 com pacotes Debian | Linux-amd64.deb | Abra pelo instalador de software. A instalação do sistema pode pedir a senha de administrador. |
-| Linux x64 portátil | Linux-x86_64.AppImage | Permita a execução nas propriedades do arquivo e dê dois cliques. |
-| Windows x64 | Windows-x64.exe | Abra o arquivo e siga o assistente de instalação por usuário. |
+| Windows em processador Intel ou AMD | **.exe** | Abra o assistente e siga as etapas. |
+| Zorin OS ou Ubuntu | **.deb** | Abra com o instalador de software. O sistema pode pedir a senha de administrador. |
+| Linux compatível, se preferir um aplicativo portátil | **.AppImage** | Permita a execução nas propriedades do arquivo e abra com dois cliques. |
 
-### Windows
-
-O alvo do instalador é Windows 10 ou 11 em processadores Intel ou AMD de 64 bits. Consulte a etapa Windows de [Instaladores](https://github.com/Sommellier/gestao-impressao-3d/actions/workflows/ci.yml) para saber o que foi testado. A verificação no runner não certifica cada versão do Windows. Para atualizar, feche o programa e execute o novo EXE. Para remover, abra **Configurações → Aplicativos → Aplicativos instalados**.
-
-### Linux
-
-O ambiente de uso local é Zorin OS 18.2 x64. A CI usa Ubuntu 24.04 x64, com tela virtual e pacote extraído. O AppImage também pode rodar por extração quando o FUSE estiver indisponível. Consulte os [comandos e requisitos de instalação](docs/INSTALLATION.md).
+Não é preciso instalar Git, Node.js ou ferramentas de desenvolvimento. Confira os [sistemas testados e cuidados de instalação](docs/usuario/INSTALACAO.md). Os dados permanecem no seu computador.
 
 ## Primeiro acesso
 
-Se já tiver uma cópia de outra instalação, escolha **Migrar instalação ou restaurar backup** antes de criar uma conta. Para começar uma empresa nova, siga estas etapas.
+Crie a conta de administrador, guarde o código de recuperação e informe o nome da empresa. Se já usa o sistema em outro computador, escolha a migração antes de criar uma conta. O [guia de primeiro acesso](docs/usuario/PRIMEIRO_ACESSO.md) explica como configurar a oficina.
 
-1. Informe seu nome, usuário e senha. A primeira conta será administradora. Guarde o código de recuperação em local privado.
-2. Preencha o nome da empresa e escolha o logotipo. Em **Configurações → Aparência e identidade visual**, ajuste as cores, confira a prévia e salve.
-3. Cadastre a primeira máquina em **Impressoras**. Confira o consumo elétrico, o valor e a vida útil.
-4. Em **Filamentos**, registre material, peso e custo do carretel. Em **Produtos**, informe SKU, peso por peça e tempo de impressão.
-5. Em **Precificação**, informe os custos reais da oficina. Confira uma peça conhecida antes de publicar a regra. Os valores iniciais de uma instalação nova não são uma tabela de preços recomendados.
+## Atualizações e backup
 
-## Atualizações
+Em **Configurações → Sobre o programa**, consulte as novidades. Antes de instalar uma versão nova, crie um backup e guarde a chave separadamente. Feche o aplicativo e instale a atualização usando a mesma conta do computador.
 
-No login ou em **Configurações → Sobre o programa**, abra **Atualizações e novidades**. A consulta automática é opcional. Se houver uma versão estável mais recente, confira as mudanças e, como administrador, confirme o download. O programa verifica o pacote e cria uma cópia antes de orientar a instalação manual.
-
-Para atualizar por conta própria, faça um backup, feche o aplicativo e instale a nova versão com a mesma conta do computador. No AppImage, substitua o executável. Ao reabrir, confira o catálogo e os saldos. Os dados ficam fora da pasta dos binários. Se algo falhar, preserve o perfil e siga o [procedimento de recuperação](docs/BACKUP.md).
-
-## Backup e restauração
-
-Abra **Configurações → Backup e restauração** e escolha **Criar backup**. Guarde o arquivo protegido fora do computador e a chave separadamente. Antes de formatar ou trocar de máquina, teste a restauração em outro perfil. Só a senha de login não recupera uma cópia criptografada.
-
-No Linux, o perfil padrão fica em `~/.local/share/gestao-impressao-3d`. No Windows, fica em `%LOCALAPPDATA%\gestao-impressao-3d`. Veja [como transferir os dados](docs/BACKUP.md).
+[Como atualizar](docs/usuario/ATUALIZACAO.md) · [Backup e restauração](docs/usuario/BACKUP.md) · [Todos os manuais](docs/README.md)
 
 ## Tecnologias
 
-O Electron abre a janela. A interface usa React, TypeScript e ícones Lucide. A API local usa Node.js e SQLite. Sharp processa imagens, ExcelJS trabalha com planilhas e JSZip e Saxes ajudam a ler arquivos compactados e XML. O esbuild gera os bundles. Consulte a [arquitetura](docs/ARCHITECTURE.md).
+O Electron abre a janela. A interface usa React, TypeScript e ícones Lucide. A API local usa Node.js e SQLite. Sharp processa imagens, ExcelJS trabalha com planilhas e JSZip e Saxes ajudam a ler arquivos compactados e XML. O esbuild gera os bundles. Consulte a [arquitetura](docs/desenvolvimento/ARQUITETURA.md).
 
 ## Desenvolvimento local
 
@@ -110,13 +95,13 @@ npm run build
 DB="$(mktemp -d)/teste.db" PORT=3081 npm start
 ```
 
-Abra http://127.0.0.1:3081 e finalize com Ctrl+C. O servidor de desenvolvimento não oferece as caixas de diálogo nativas. O arquivo .env.example documenta as variáveis, que devem ser definidas no ambiente. Consulte [como gerar os instaladores](docs/RELEASING.md).
+Abra http://127.0.0.1:3081 e finalize com Ctrl+C. O servidor de desenvolvimento não oferece as caixas de diálogo nativas. O arquivo .env.example documenta as variáveis, que devem ser definidas no ambiente. Consulte [como gerar os instaladores](docs/desenvolvimento/PUBLICACAO.md).
 
 ## Segurança
 
 A autenticação é local. Novas senhas são protegidas por Argon2id com salt individual. O servidor confere as permissões de administrador, operação e consulta. Imagens são reprocessadas. Modelos passam por limites de tamanho e validação de formato. As atualizações usam HTTPS, assinatura Ed25519 do manifesto e conferência SHA-256 dos pacotes.
 
-Use uma conta protegida no computador e mantenha cópias externas. Para relatar uma falha de segurança, siga [SECURITY.md](SECURITY.md).
+Use uma conta protegida no computador e mantenha cópias externas. Para relatar uma falha de segurança, siga [SECURITY.md](.github/SECURITY.md).
 
 ## Testes e qualidade
 
@@ -127,12 +112,12 @@ npm run test:integration
 npm run coverage
 ```
 
-Os comandos incluem ESLint, TypeScript, testes de regras comerciais e controles de segurança, compilação, Playwright e verificação de migrações e backups. A CI também executa Gitleaks, npm audit e testes dos pacotes. Veja [escopo, evidências e limitações](docs/TESTING.md).
+Os comandos incluem ESLint, TypeScript, testes de regras comerciais e controles de segurança, compilação, Playwright e verificação de migrações e backups. A CI também executa Gitleaks, npm audit e testes dos pacotes. Veja [escopo, evidências e limitações](docs/desenvolvimento/TESTES.md).
 
 ## Contribuições
 
-Use [Issues](https://github.com/Sommellier/gestao-impressao-3d/issues) para reportar um defeito ou sugerir uma melhoria. Para propor código, testes ou documentação, siga o [guia de contribuição](CONTRIBUTING.md) e o [código de conduta](CODE_OF_CONDUCT.md).
+Use [Issues](https://github.com/Sommellier/gestao-impressao-3d/issues) para reportar um defeito ou sugerir uma melhoria. Para propor código, testes ou documentação, siga o [guia de contribuição](.github/CONTRIBUTING.md) e o [código de conduta](.github/CODE_OF_CONDUCT.md).
 
 ## Licença
 
-O código próprio é gratuito sob a [licença MIT](LICENSE), inclusive para uso comercial, modificação e redistribuição, preservados os avisos exigidos. Consulte os [termos de terceiros](THIRD_PARTY.md).
+O código próprio é gratuito sob a [licença MIT](LICENSE), inclusive para uso comercial, modificação e redistribuição, preservados os avisos exigidos. Consulte os [termos de terceiros](docs/seguranca/TERCEIROS.md).

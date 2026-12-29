@@ -13,7 +13,7 @@ for (const dir of ["linux", "win32"]) {
   );
   for (const name of [
     "LICENSE",
-    "THIRD_PARTY.md",
+    "docs/seguranca/TERCEIROS.md",
     "LICENSES.txt",
     "docs/licenses/LGPL-3",
     "docs/licenses/GPL-3",

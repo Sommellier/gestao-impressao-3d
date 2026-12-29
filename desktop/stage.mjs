@@ -33,7 +33,7 @@ write(
   }),
 );
 copy("LICENSE");
-copy("THIRD_PARTY.md");
+copy("docs/seguranca/TERCEIROS.md");
 copy("docs/licenses");
 copy("desktop/main.cjs", "main.cjs");
 copy("desktop/bridge.cjs", "bridge.cjs");
