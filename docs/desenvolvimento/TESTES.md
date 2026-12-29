@@ -12,13 +12,13 @@ npm run test:integration
 npm run coverage
 ```
 
-Gitleaks é instalado separadamente. O comando check roda TypeScript, ESLint, testes de negócio e segurança, build da interface e Playwright. A integração testa migração repetida, isolamento de perfis, recuperação de senha, backup, restauração e rejeição de cópias inválidas. A cobertura usa o executor nativo do Node com piso de 65% das linhas de arquivos .ts em src carregados pelos testes unitários e de segurança. Não mede toda a interface TSX ou o Electron.
+Gitleaks é instalado separadamente. O comando check roda TypeScript, ESLint, testes de negócio e segurança, build da interface e Playwright. A integração testa migração repetida, isolamento de perfis, recuperação de senha, backup, restauração e rejeição de cópias inválidas. A cobertura usa o executor nativo do Node com piso de 70% das linhas de arquivos .ts em src carregados pelos testes unitários e de segurança. Não mede toda a interface TSX ou o Electron.
 
-Os testes de segurança verificam controles locais com entradas sintéticas, validação de origem, versões, formato, integridade, assinatura e falha de backup. O transporte de atualização é controlado no teste. Isso não comprova uma atualização real por GitHub Releases. Consulte [avaliação anterior](RELATORIO.md) para contexto histórico.
+Os testes de segurança verificam controles locais com entradas sintéticas, validação de origem, versões, formato, integridade, assinatura e falha de backup. O transporte de atualização é controlado no teste. Isso não comprova uma atualização real por GitHub Releases. Consulte [avaliação anterior](../seguranca/RELATORIO_SEGURANCA.md) para contexto histórico.
 
 ## Pacotes
 
-Após a [montagem](RELEASING.md), execute em pasta dist com uma única versão. Para testar sem monitor, prefixe os comandos que abrem janelas com xvfb-run -a.
+Após a [montagem](PUBLICACAO.md), execute em pasta dist com uma única versão. Para testar sem monitor, prefixe os comandos que abrem janelas com xvfb-run -a.
 
 ```bash
 npm run desktop:inspect

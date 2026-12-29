@@ -18,8 +18,9 @@
     "desktop:inspect": "bash desktop/inspect.sh",
     "release:verify": "node scripts/release/check-signature.mjs",
     "format:check": "prettier --check src scripts tests desktop .github package.json tsconfig.json",
-    "coverage": "node --experimental-test-coverage --test-coverage-lines=65 --test-coverage-include='src/**/*.ts' --test tests/unit/test.ts tests/security/security.test.ts",
-    "screenshots": "DOCS_SCREENSHOTS=1 node tests/e2e/e2e.ts"
+    "coverage": "node --experimental-test-coverage --test-coverage-lines=70 --test-coverage-include='src/**/*.ts' --test tests/unit/test.ts tests/security/security.test.ts",
+    "screenshots": "DOCS_SCREENSHOTS=1 node tests/e2e/e2e.ts",
+    "docs:check": "node scripts/check-docs.mjs"
   },
   "dependencies": {
     "exceljs": "^4.4.0",
