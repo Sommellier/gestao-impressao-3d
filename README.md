@@ -4,6 +4,8 @@
 [![Testes](https://github.com/Sommellier/gestao-impressao-3d/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Sommellier/gestao-impressao-3d/actions/workflows/tests.yml)
 [![Licença MIT](https://img.shields.io/github/license/Sommellier/gestao-impressao-3d)](LICENSE)
 
+[Baixar o aplicativo](https://github.com/Sommellier/gestao-impressao-3d/releases/latest) · [Instalação](docs/usuario/INSTALACAO.md) · [Todos os manuais](docs/README.md)
+
 ## Sobre o projeto
 
 Quanto custa fabricar uma peça? Há filamento suficiente para atender um pedido de dez kits? Quanto sobrou da venda depois das taxas e do frete?
@@ -54,10 +56,6 @@ As telas foram capturadas no aplicativo com um perfil temporário e dados de dem
 ## Como baixar
 
 [Consultar a versão estável mais recente](https://github.com/Sommellier/gestao-impressao-3d/releases/latest)
-
-<!-- estado-inicio -->
-**Se a lista estiver vazia, ainda não há uma versão estável para baixar.** Os arquivos de código-fonte e os pacotes temporários de teste não são instaladores oficiais.
-<!-- estado-fim -->
 
 Na versão marcada como **Latest**, abra **Assets** e escolha um arquivo para seu computador de 64 bits.
 

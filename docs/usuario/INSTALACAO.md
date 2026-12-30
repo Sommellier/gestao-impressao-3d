@@ -1,8 +1,6 @@
 # Instalar o aplicativo
 
-Abra a [versão estável mais recente](https://github.com/Sommellier/gestao-impressao-3d/releases/latest). Se aparecer uma lista vazia, ainda não há um instalador oficial disponível. Aguarde a primeira publicação. Os pacotes usados pela automação para testar a instalação são temporários.
-
-Quando houver uma versão, expanda **Assets** e baixe apenas um instalador para seu computador. Os nomes incluem o número da versão. A distribuição é para processadores Intel e AMD de 64 bits. Não há pacote nativo para ARM. O aplicativo inclui seu próprio ambiente de execução. Não é necessário instalar Git, Node.js ou ferramentas de desenvolvimento.
+Abra a [versão estável mais recente](https://github.com/Sommellier/gestao-impressao-3d/releases/latest). Expanda **Assets** e baixe apenas um instalador para seu computador. Os nomes incluem o número da versão. A distribuição é para processadores Intel e AMD de 64 bits. Não há pacote nativo para ARM. O aplicativo inclui seu próprio ambiente de execução. Não é necessário instalar Git, Node.js ou ferramentas de desenvolvimento.
 
 | Arquivo | Quando escolher |
 | --- | --- |

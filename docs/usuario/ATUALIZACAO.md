@@ -14,3 +14,5 @@ Para uma versão nova, entre como administrador, consulte as novidades em Sobre 
 ### Sem versão disponível
 
 Se o GitHub ainda não tiver uma versão estável pública, continue usando a instalação atual. Uma falha de conexão também não impede o uso local. Não instale anexos de execuções de teste. Para atualizar manualmente, siga o [guia de instalação](INSTALACAO.md) depois de criar o backup. A versão para navegador usada no desenvolvimento não tem o atualizador desktop.
+
+[Voltar ao índice dos manuais](../README.md)

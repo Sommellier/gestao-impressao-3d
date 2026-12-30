@@ -32,3 +32,5 @@ node tests/e2e/import-test.ts "$db" .build/validacao/opt/gestao3d/gestao3d
 O teste de abertura cria um perfil vazio e verifica a persistência ao reiniciar. O teste de importação seleciona uma base sintética e compara cinco tabelas. A etapa Windows testa instalação por usuário, criação de janela e banco, fechamento e desinstalação. Confira o resultado da execução específica antes de declarar compatibilidade.
 
 Para renovar as telas da documentação, rode npm run build e npm run screenshots. Revise as oito capturas em docs/screenshots. Não use fotos ou arquivos comerciais. Os ensaios de impressão física, atualização entre versões públicas, disco cheio e interrupção do instalador exigem validação separada.
+
+[Voltar ao índice dos manuais](../README.md)
