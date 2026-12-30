@@ -1,5 +1,7 @@
 # Documentação do Sistema de Gestão de Impressão 3D
 
+[Baixar a versão estável para Windows ou Linux](https://github.com/Sommellier/gestao-impressao-3d/releases/latest)
+
 ## Para quem usa o aplicativo
 
 1. [Instalar no Windows ou Linux](usuario/INSTALACAO.md) e conferir os arquivos.

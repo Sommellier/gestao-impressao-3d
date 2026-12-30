@@ -4,7 +4,7 @@
 
 O ponto de partida foi o commit privado `31877ad`. Havia 66 arquivos rastreados, incluindo 28 arquivos TypeScript, TSX e SQL na raiz. O diretório desktop também continha testes, uma fábrica de dados de teste e scripts de assinatura. A documentação de operação dividia a raiz com os executáveis de desenvolvimento. O inventário está no fim deste documento.
 
-A raiz agora concentra a apresentação, as políticas, o histórico, a chave pública e as ferramentas que esperam configuração na raiz. Consulte o [mapa de responsabilidades](../README.md). A organização segue as fronteiras atuais do programa. Os cadastros de vendas, estoque, produção, filamentos e licenças continuam usando o modelo e as operações compartilhadas. Não foram criadas pastas vazias ou cópias de regras para representar itens do menu.
+As políticas ficam em `.github/`. Os guias estão organizados por assunto no [índice](../README.md). Consulte o [mapa de responsabilidades](ARQUITETURA.md). A organização segue as fronteiras atuais do programa. Os cadastros de vendas, estoque, produção, filamentos e licenças continuam usando o modelo e as operações compartilhadas. Não foram criadas pastas vazias ou cópias de regras para representar itens do menu.
 
 ## Responsabilidades separadas
 
@@ -39,19 +39,19 @@ A janela principal e o controlador HTTP ainda concentram navegação e despacho 
 | `002.sql` | `database/migrations/002.sql` |
 | `003.sql` | `database/migrations/003.sql` |
 | `Appearance.tsx` | `src/modules/configuracoes/Appearance.tsx` |
-| `BACKUP.md` | `docs/BACKUP.md` |
+| `BACKUP.md` | [docs/usuario/BACKUP.md](../usuario/BACKUP.md) |
 | `CHANGELOG.md` | `CHANGELOG.md` |
-| `CONTRIBUTING.md` | `CONTRIBUTING.md` |
+| `CONTRIBUTING.md` | [.github/CONTRIBUTING.md](../../.github/CONTRIBUTING.md) |
 | `CollectionMetrics.tsx` | `src/modules/colecoes/CollectionMetrics.tsx` |
 | `Desktop.tsx` | `src/modules/auth/Access.tsx` |
-| `INSTALACAO.md` | `docs/INSTALACAO.md` |
-| `PRIVACIDADE.md` | `docs/PRIVACIDADE.md` |
-| `PUBLICACAO.md` | `docs/PUBLICACAO.md` |
+| `INSTALACAO.md` | [docs/usuario/INSTALACAO.md](../usuario/INSTALACAO.md) |
+| `PRIVACIDADE.md` | [docs/seguranca/PRIVACIDADE.md](../seguranca/PRIVACIDADE.md) |
+| `PUBLICACAO.md` | [docs/desenvolvimento/PUBLICACAO.md](PUBLICACAO.md) |
 | `PrintField.tsx` | `src/modules/produtos/PrintField.tsx` |
 | `README.md` | `README.md` |
-| `RELATORIO.md` | `docs/RELATORIO.md` |
-| `SECURITY.md` | `SECURITY.md` |
-| `TESTES.md` | `docs/TESTES.md` |
+| `RELATORIO.md` | [docs/seguranca/RELATORIO_SEGURANCA.md](../seguranca/RELATORIO_SEGURANCA.md) |
+| `SECURITY.md` | [.github/SECURITY.md](../../.github/SECURITY.md) |
+| `TESTES.md` | [docs/desenvolvimento/TESTES.md](TESTES.md) |
 | `app.tsx` | `src/app.tsx` |
 | `appearance-store.ts` | `src/services/appearance-store.ts` |
 | `backup.ts` | `scripts/backup.ts` |
@@ -97,7 +97,7 @@ A janela principal e o controlador HTTP ainda concentram navegação e despacho 
 | `theme.ts` | `src/modules/configuracoes/theme.ts` |
 | `tsconfig.json` | `tsconfig.json` |
 | `updates.ts` | `src/services/updates.ts` |
-| Novo | `docs/ESTRUTURA.md` |
+| Novo | [docs/desenvolvimento/ESTRUTURA.md](ESTRUTURA.md) |
 | Novo | `src/components/AccountFields.tsx` |
 | Novo | `src/components/Summary.tsx` |
 | Novo | `src/config/artifacts.ts` |
@@ -108,3 +108,5 @@ A janela principal e o controlador HTTP ainda concentram navegação e despacho 
 | Novo | `src/utils/files.ts` |
 | Novo | `src/utils/labels.ts` |
 | Novo | `tests/security/packages.ts` |
+
+[Voltar ao índice dos manuais](../README.md)

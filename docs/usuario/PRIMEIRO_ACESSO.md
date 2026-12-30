@@ -17,3 +17,5 @@
 5. Em **Configurações**, salve a aparência e faça o primeiro [backup](BACKUP.md).
 
 O Bambu Studio é opcional. Para abrir o modelo pelo cadastro, o programa procura o Flatpak com.bambulab.BambuStudio no Linux ou o executável instalado na pasta Bambu Studio em Program Files no Windows. Confira o perfil e o fatiamento antes de confirmar qualquer impressão.
+
+[Voltar ao índice dos manuais](../README.md)

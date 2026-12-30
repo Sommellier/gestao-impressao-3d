@@ -18,3 +18,5 @@ O processo desktop escolhe arquivos e pastas nos diálogos do sistema. A consult
 ## Distribuição
 
 O esbuild gera os bundles. `desktop/stage.mjs` inclui os arquivos de execução por uma lista explícita. `.build/` recebe a montagem e `dist/` os instaladores. Os perfis, ferramentas de desenvolvimento, capturas e bancos de teste não são copiados para o aplicativo. Confira o [histórico da reorganização](ESTRUTURA.md).
+
+[Voltar ao índice dos manuais](../README.md)

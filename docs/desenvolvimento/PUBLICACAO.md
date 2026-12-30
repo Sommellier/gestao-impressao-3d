@@ -38,3 +38,5 @@ Antes do PR, prepare Fontes-nativas.tar com fontes e patches das versões distri
 5. Se o ensaio posterior falhar, investigue imediatamente. A falha não remove automaticamente a publicação. Suspenda a distribuição afetada, preserve evidências e prepare uma correção com versão superior. Não reaproveite uma tag protegida.
 
 O README usa o endereço permanente da versão estável. O comando `npm run docs:check` confere links, imagens, histórico e instruções sem fixar um número de versão no guia de download.
+
+[Voltar ao índice dos manuais](../README.md)

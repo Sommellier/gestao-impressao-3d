@@ -36,3 +36,5 @@ DB=/caminho/privado/novo.db node scripts/backup.ts restore /caminho/privado/copi
 ```
 
 A cópia SQLite é aberta. Prefira a cópia protegida pela interface para transferência.
+
+[Voltar ao índice dos manuais](../README.md)

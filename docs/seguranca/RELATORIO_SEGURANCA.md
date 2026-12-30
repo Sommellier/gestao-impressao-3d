@@ -23,3 +23,5 @@ Revisão local em Linux x64 com referências ao [OWASP Top 10](https://owasp.org
 
 ## Riscos residuais e limites
 A avaliação dinâmica foi funcional, sem varredura ofensiva. Não houve validação exaustiva de injeções, arquivos hostis, abuso de permissões, limitação de tentativas ou tráfego de rede. Semgrep, CodeQL, Trivy e ZAP não foram executados. Dependabot depende da ativação no GitHub. A auditoria npm não cobre toda a cadeia nativa. Não foram homologados Windows real, instalação interrompida, disco cheio, impressão física ou atualização pública entre releases. Teste esses cenários antes da aprovação estável. O fluxo manual evita executar instaladores ou comandos recebidos pela rede. A assinatura Ed25519 cobre o manifesto e, por SHA-256, os pacotes. Não há Authenticode. É necessário proteger a chave privada e conferir a chave pública por canal independente.
+
+[Voltar ao índice dos manuais](../README.md)
