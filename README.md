@@ -119,3 +119,6 @@ Use [Issues](https://github.com/Sommellier/gestao-impressao-3d/issues) para repo
 ## Licença
 
 O código próprio é gratuito sob a [licença MIT](LICENSE), inclusive para uso comercial, modificação e redistribuição, preservados os avisos exigidos. Consulte os [termos de terceiros](docs/seguranca/TERCEIROS.md).
+
+Salve Maria<br>
+E que vida Cristo Rei
