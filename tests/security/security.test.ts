@@ -88,6 +88,19 @@ test("Distribuição sintética assinada, indisponibilidade, integridade e cance
     };
     const read = async (url: string) => data[url.split("/").pop()!];
     let saved = 0;
+    await assert.rejects(
+      update(
+        "demo/app",
+        tmp,
+        () => ++saved,
+        version,
+        async (url) => {
+          if (url.endsWith(name)) throw Error("conexão interrompida");
+          return read(url);
+        },
+      ),
+      /conexão interrompida/,
+    );
     const run = (save = () => ++saved) =>
       update("demo/app", tmp, save, version, read);
     await assert.rejects(

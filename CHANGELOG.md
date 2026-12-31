@@ -1,5 +1,9 @@
 # Histórico
 
+## 2.3.0 · Atualização integrada (em desenvolvimento)
+
+- Central com preferências, notas e histórico. O aplicativo verifica a assinatura do pacote, cria uma cópia protegida e testa a nova versão antes de confirmar a troca.
+
 ## 2.2.0 · Filamentos, produção e precificação
 
 - Produtos vinculados ao tipo de filamento e reposição de carretéis equivalentes. A produção reserva material e registra consumo e desperdício por cor.

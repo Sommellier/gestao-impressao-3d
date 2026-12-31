@@ -13,6 +13,9 @@ process.on("message", (message) => {
   if (message.type === "start") {
     global.desktopHost = {
       secret: message.secret,
+      stage: (name) => process.send({ type: "stage", name }),
+      trial: message.trial,
+      activate: (target) => process.send({ type: "activate", target }),
       ready: (origin) => process.send({ type: "ready", origin }),
       chooseFolder: () => ask("folder"),
       async readBackup() {

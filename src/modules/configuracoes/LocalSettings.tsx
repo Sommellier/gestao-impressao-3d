@@ -19,6 +19,7 @@ export function LocalSettings({
   api,
   preferences,
   native,
+  admin,
   file,
   saveFile,
 }: any) {
@@ -215,7 +216,7 @@ export function LocalSettings({
               Versão {program.version} · {program.date} · Armazenamento local
               SQLite
             </p>
-            {native && <Updates api={api} />}
+            {native && <Updates api={api} admin={admin} />}
             <h3>Histórico de alterações</h3>
             {program.changes.map((s) => (
               <p key={s}>{s}</p>

@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc",
     "test:security": "node tests/security/security.test.ts",
-    "test:integration": "node tests/integration/verify.ts \"$(node tests/fixtures/fixture.ts)\"",
+    "test:integration": "node tests/integration/updater.ts && node tests/integration/verify.ts \"$(node tests/fixtures/fixture.ts)\"",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:security && npm run build && npm run e2e",
     "desktop:prepare": "bash desktop/prepare.sh",
     "desktop:inspect": "bash desktop/inspect.sh",
@@ -32,7 +32,7 @@
     "sharp": "^0.35.6"
   },
   "name": "gestao-impressao-3d",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "devDependencies": {
     "@sparticuz/chromium": "^158.0.1",
     "@types/node": "^24.19.5",

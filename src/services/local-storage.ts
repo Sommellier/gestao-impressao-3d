@@ -243,13 +243,20 @@ export function backups(db: DatabaseSync, filename: string) {
     );
     const nonce = randomBytes(12),
       cipher = createCipheriv("aes-256-gcm", Buffer.from(key(), "hex"), nonce);
-    const body = Buffer.concat([cipher.update(snapshot()), cipher.final()]);
+    const plain = snapshot();
+    const body = Buffer.concat([cipher.update(plain), cipher.final()]);
     const tmp = dest + ".tmp";
     writeFileSync(
       tmp,
       Buffer.concat([header, nonce, cipher.getAuthTag(), body]),
       { flag: "wx", mode: 0o600 },
     );
+    if (kind === "Antes da atualização") {
+      ensure(
+        decrypt(readFileSync(tmp), key()).equals(plain),
+        "Falha ao conferir backup de atualização.",
+      );
+    }
     renameSync(tmp, dest);
     log(kind, dest);
     return status();

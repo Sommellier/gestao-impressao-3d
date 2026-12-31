@@ -3,12 +3,12 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  statfsSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import { program } from "../config/program.ts";
+import { checkSpace } from "./installer.ts";
 import { suffix } from "../config/artifacts.ts";
 import assert from "node:assert/strict";
 
@@ -44,13 +44,18 @@ export function authenticate(
       item.size <= 400 * 1024 * 1024,
   );
   return {
+    date: m.date,
     notes: m.notes.slice(0, 4000),
     ...{ size: item.size, sha256: item.sha256 },
   };
 }
 export class ReleaseNotFound extends Error {}
 
-export async function getBytes(url: string, max: number) {
+export async function getBytes(
+  url: string,
+  max: number,
+  progress?: (count: number) => void,
+) {
   for (let i = 0; i < 3; i++) {
     const u = new URL(url);
     assert(
@@ -86,6 +91,7 @@ export async function getBytes(url: string, max: number) {
     for await (const chunk of r.body) {
       total += chunk.length;
       assert(total <= max);
+      progress?.(total);
       chunks.push(chunk);
     }
     return Buffer.concat(chunks);
@@ -98,6 +104,8 @@ export async function update(
   save: () => unknown,
   requested?: string,
   read = getBytes,
+  stage: (name: string, received?: number, total?: number) => void = () => {},
+  dbSize = 0,
 ) {
   if (!/^[\w-]+\/[\w-][\w.-]*$/.test(repo))
     return {
@@ -127,14 +135,18 @@ export async function update(
   const version = release.tag_name.slice(1);
   if (!newer(version)) {
     assert(!requested);
-    return { message: "Nenhuma versão estável mais recente." };
+    return { message: "Seu sistema está atualizado" };
   }
   const file =
     "Gestao3D-" +
     version +
     "-" +
-    suffix(process.platform, process.arch, !!process.env.APPIMAGE);
-  const asset = (name: string, max: number) =>
+    suffix(
+      process.platform,
+      process.arch,
+      !!process.env.APPIMAGE || process.env.GESTAO_PACKAGE === "portable",
+    );
+  const asset = (name: string, max: number, progress?: (n: number) => void) =>
     read(
       "https://github.com/" +
         repo +
@@ -143,21 +155,25 @@ export async function update(
         "/" +
         name,
       max,
+      progress,
     );
-  const { notes, sha256, size } = authenticate(
+  const { notes, sha256, size, date } = authenticate(
     await asset("release.json", 64000),
     await asset("release.sig", 128),
     readFileSync("release.pub", "utf8"),
     version,
     file,
   );
-  if (!requested) return { version, notes, file };
+  if (!requested) return { version, notes, file, date };
   assert(requested === version);
   const folder = join(home, "Atualizacoes");
   mkdirSync(folder, { recursive: true, mode: 0o700 });
-  const info = statfsSync(folder);
-  assert(info.bavail * info.bsize > size);
-  const bytes = await asset(file, size);
+  checkSpace(folder, size, dbSize);
+  stage("Baixando arquivos", 0, size);
+  const bytes = await asset(file, size, (n) =>
+    stage("Baixando arquivos", n, size),
+  );
+  stage("Validando integridade");
   assert(
     bytes.length === size &&
       createHash("sha256").update(bytes).digest("hex") === sha256,
@@ -165,14 +181,11 @@ export async function update(
   const target = join(mkdtempSync(join(folder, "v" + version + "-")), file);
   writeFileSync(target, bytes, { flag: "wx", mode: 0o600 });
   try {
+    stage("Realizando backup");
     save();
   } catch (e) {
     unlinkSync(target);
     throw e;
   }
-  return {
-    message:
-      "Backup criado. Feche o aplicativo, instale o arquivo verificado e reabra o programa. Arquivo em " +
-      target,
-  };
+  return { version, notes, file, target, sha256 };
 }

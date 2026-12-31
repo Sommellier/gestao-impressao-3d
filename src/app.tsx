@@ -1,3 +1,4 @@
+import { Updates } from "./modules/configuracoes/Updates.tsx";
 import {
   ProductPricing,
   Impact,
@@ -1193,6 +1194,9 @@ function App({ theme, published, update, dark, toggle }: any) {
           </button>
         </header>
         <section className="body">
+          {native && admin && k === "Painel" && !x && !busy && (
+            <Updates banner admin={admin} api={api} />
+          )}
           <div className="bar heading">
             <div>
               <h1>{k === "Painel" ? "Visão geral" : (current?.Nome ?? k)}</h1>
@@ -1228,6 +1232,7 @@ function App({ theme, published, update, dark, toggle }: any) {
               page={k}
               preferences={preferences}
               native={native}
+              admin={admin}
               api={api}
               file={file}
               saveFile={saveFile}

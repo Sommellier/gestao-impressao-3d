@@ -1,6 +1,7 @@
 Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
+!include "FileFunc.nsh"
 Name "${TITLE}"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\Gestao3D"
@@ -17,6 +18,13 @@ SetCompressor /SOLID zlib
 Section
  SetOutPath "$INSTDIR"
  File /r "${SOURCE}/*"
+ ${GetParameters} $0
+ ClearErrors
+ ${GetOptions} $0 "/GESTAOUPDATE" $1
+ ${IfNot} ${Errors}
+   Return
+ ${EndIf}
+ ClearErrors
  WriteUninstaller "$INSTDIR\Desinstalar.exe"
  CreateShortcut "$DESKTOP\${TITLE}.lnk" "$INSTDIR\Gestao3D.exe"
  CreateShortcut "$SMPROGRAMS\${TITLE}.lnk" "$INSTDIR\Gestao3D.exe"

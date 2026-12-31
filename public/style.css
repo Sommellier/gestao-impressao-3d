@@ -1630,3 +1630,65 @@ label small[role="alert"] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.updates {
+  border: 1px solid var(--line);
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--card);
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.updates h3,
+.updates label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.updates button,
+.updates label,
+.updates details {
+  margin: 10px 0;
+}
+.updates input[type="checkbox"] {
+  width: auto;
+  flex: none;
+}
+.updates summary,
+.updateLogin summary {
+  cursor: pointer;
+}
+.versionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 15px;
+  border-block: 1px solid var(--line);
+  padding: 16px 0;
+}
+.versionGrid span {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.versionGrid b {
+  font-size: 19px;
+}
+.updating {
+  z-index: 1000;
+}
+.updating article {
+  max-width: 440px;
+}
+.updating progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+dialog.updating {
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+}
+dialog.updating::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
