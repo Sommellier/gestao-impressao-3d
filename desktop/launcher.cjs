@@ -9,7 +9,10 @@ const {
 } = require("./activation.cjs");
 
 function launch(home, target, token) {
-  const env = { ...process.env, GESTAO_PACKAGE: target.kind };
+  return startProcess(executable(home, target), home, target.kind, token);
+}
+function startProcess(file, home, kind, token) {
+  const env = { ...process.env, GESTAO_PACKAGE: kind };
   for (const name of [
     "APPIMAGE",
     "APPDIR",
@@ -20,7 +23,7 @@ function launch(home, target, token) {
   ])
     delete env[name];
   if (token) env.GESTAO_TRIAL = token;
-  const file = executable(home, target);
+
   if (!existsSync(file)) throw Error("Instalação incompleta.");
   return spawn(file, [], { env, cwd: home, detached: true, stdio: "ignore" });
 }
@@ -116,11 +119,18 @@ function launcher(app, home, program) {
           { preparing: null, automatic: false },
         );
       }
-      app.relaunch({
-        execPath: process.env.APPIMAGE || process.execPath,
-        args: [],
+      // Reinicie com o mesmo ambiente limpo usado na ativação.
+      app.releaseSingleInstanceLock();
+      const previous = startProcess(
+        process.env.APPIMAGE || process.execPath,
+        home,
+        process.env.GESTAO_PACKAGE || target.kind,
+      );
+      previous.once("error", () => finish(1));
+      previous.once("spawn", () => {
+        previous.unref();
+        finish();
       });
-      finish();
     }
     try {
       const pending = transaction.begin(target);

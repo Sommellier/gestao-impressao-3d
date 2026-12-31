@@ -101,6 +101,14 @@ async function bundle(runtime: string, trial: boolean) {
   const app = join(runtime, "resources/app");
   for (const name of ["main", "bridge", "activation", "launcher"])
     cpSync("desktop/" + name + ".cjs", join(app, name + ".cjs"));
+  const launcher = join(app, "launcher.cjs");
+  writeFileSync(
+    launcher,
+    readFileSync(launcher, "utf8").replace(
+      'stdio: "ignore"',
+      'stdio: ["ignore","ignore","inherit"]',
+    ),
+  );
   for (const name of ["database", "public/style.css", "public/index.html"])
     cpSync(name, join(app, name), { recursive: true });
   writeFileSync(
@@ -217,6 +225,9 @@ for (const fail of [true, false]) {
   publish();
   const executablePath = join(base, "gestao3d");
   const app = await _electron.launch({ executablePath, env, timeout: 30000 });
+  app
+    .process()
+    .stderr?.on("data", (chunk) => console.error(String(chunk).slice(0, 400)));
   const page = await app.firstWindow();
   page.on("pageerror", console.error);
   page.on("response", async (r) => {
@@ -241,7 +252,9 @@ for (const fail of [true, false]) {
         .click({ timeout: 10000 });
     await opened();
   } finally {
+    const timeout = setTimeout(() => app.process().kill("SIGKILL"), 5000);
     await app.close().catch(() => {});
+    clearTimeout(timeout);
   }
   assert(
     readdirSync(home).some((name) =>

@@ -27,7 +27,9 @@ else if (updater.start()) {
     win?.restore();
     win?.focus();
   });
-  app.on("window-all-closed", () => app.quit());
+  app.on("window-all-closed", () => {
+    if (!switching) app.quit();
+  });
   app
     .whenReady()
     .then(() => {
