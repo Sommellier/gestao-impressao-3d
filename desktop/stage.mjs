@@ -37,6 +37,8 @@ copy("docs/seguranca/TERCEIROS.md");
 copy("docs/licenses");
 copy("desktop/main.cjs", "main.cjs");
 copy("desktop/bridge.cjs", "bridge.cjs");
+copy("desktop/activation.cjs", "activation.cjs");
+copy("desktop/launcher.cjs", "launcher.cjs");
 const nodeFolder = join(
   buildRoot,
   "runtime-node/node_modules",

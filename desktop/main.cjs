@@ -18,13 +18,18 @@ mkdirSync(home, { recursive: true, mode: 0o700 });
 app.setPath("userData", join(home, "interface"));
 mkdirSync(app.getPath("userData"), { recursive: true, mode: 0o700 });
 let win;
+const updater = require("./launcher.cjs").launcher(app, home, program);
+let switching = false;
+
 if (!app.requestSingleInstanceLock()) app.quit();
-else {
+else if (updater.start()) {
   app.on("second-instance", () => {
     win?.restore();
     win?.focus();
   });
-  app.on("window-all-closed", () => app.quit());
+  app.on("window-all-closed", () => {
+    if (!switching) app.quit();
+  });
   app
     .whenReady()
     .then(() => {
@@ -71,6 +76,7 @@ else {
             cb({ requestHeaders: details.requestHeaders });
           });
           win = new BrowserWindow({
+            show: !updater.isTrial(),
             width: 1250,
             height: 830,
             minWidth: 380,
@@ -92,7 +98,28 @@ else {
           win.webContents.on("will-navigate", (e, url) => {
             if (new URL(url).origin !== origin) e.preventDefault();
           });
-          win.loadURL(origin + "/");
+          win.on("close", (e) => {
+            if (switching) e.preventDefault();
+          });
+          win
+            .loadURL(origin + "/")
+            .then(async () => {
+              if (!updater.isTrial()) return;
+              for (let n = 0; n < 150; n++) {
+                if (
+                  await win.webContents.executeJavaScript(
+                    'Boolean(document.querySelector(".access form input[name=Login]"))',
+                  )
+                ) {
+                  updater.confirm();
+                  win.show();
+                  return;
+                }
+                await new Promise((resolve) => setTimeout(resolve, 200));
+              }
+              throw Error("Interface indisponível");
+            })
+            .catch(() => app.quit());
         },
       };
       const env = { ...process.env };
@@ -110,11 +137,14 @@ else {
         windowsHide: true,
       });
       let closing = false;
+      let target;
       app.on("before-quit", () => {
         closing = true;
         if (child.connected) child.disconnect();
       });
       child.on("exit", () => {
+        if (target) return updater.activate(target, win);
+        if (updater.isTrial()) return app.quit();
         if (!closing) {
           dialog.showErrorBox(
             program.name,
@@ -124,6 +154,14 @@ else {
         }
       });
       child.on("message", async (message) => {
+        if (message.type === "stage" && win)
+          return win.setTitle(message.name || program.name);
+        if (message.type === "activate" && win && !switching) {
+          switching = true;
+          target = message.target;
+          child.disconnect();
+          return;
+        }
         if (
           message.type === "ready" &&
           !win &&
@@ -141,10 +179,20 @@ else {
             : await host.readBackup();
         if (child.connected) child.send({ id: message.id, path });
       });
-      child.send({ type: "start", secret });
+      if (updater.isTrial()) {
+        const pending = require("./activation.cjs")
+          .journal(home)
+          .read().pending;
+        require("node:fs").writeFileSync(
+          join(require("./activation.cjs").folder(home, pending), "migrating"),
+          "",
+        );
+      }
+      child.send({ type: "start", trial: updater.isTrial(), secret });
     })
     .catch((e) => {
       console.error(e);
+      if (updater.isTrial()) return app.quit();
       dialog.showErrorBox(
         program.name,
         "Não foi possível abrir os dados locais. " + e.message,

@@ -25,6 +25,9 @@ for (const dir of ["linux", "win32"]) {
   }
   for (const f of [
     "main.cjs",
+    "activation.cjs",
+    "launcher.cjs",
+    "bridge.cjs",
     "public/app.js",
     "public/index.html",
     "server.cjs",

@@ -5,6 +5,7 @@ export const program = {
   date: "31/12/2026",
   id: "gestao-impressao-3d",
   changes: [
+    "2.3.0 • Atualização pelo aplicativo, backup verificado, reinício e recuperação automática.",
     "2.2.0 • Filamentos por tipo, produção multicolorida, custo automático, simulador de margem e tabelas paginadas.",
     "2.1.1 • Consulta sem versão publicada, verificação de pacotes e guias de instalação.",
     "2.1.0 • Consulta de versões e download com assinatura verificada.",

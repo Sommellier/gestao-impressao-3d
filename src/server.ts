@@ -1,4 +1,4 @@
-import { update } from "./services/updates.ts";
+import { updateCenter } from "./services/update-center.ts";
 import { accounts } from "./services/local-auth.ts";
 import { backups, migrate } from "./services/local-storage.ts";
 import { preferences } from "./services/preferences.ts";
@@ -11,7 +11,7 @@ import { appearanceStore, convertImage } from "./services/appearance-store.ts";
 import { DatabaseSync } from "node:sqlite";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, mkdirSync, existsSync } from "node:fs";
 import sharp from "sharp";
 import Excel from "exceljs";
 import {
@@ -48,14 +48,21 @@ let token = () => randomBytes(32).toString("hex"),
   attempts: number[] = [];
 let empty = () => !db.prepare("select 1 from accounts").get();
 const desktop = (globalThis as any).desktopHost;
+if (desktop?.trial) backup.snapshot();
+const center = desktop ? updateCenter(location, backup, desktop) : null;
 function throttle() {
   attempts = attempts.filter((t) => Date.now() - t < 60000);
   ensure(attempts.length < 12, "Aguarde um minuto.");
   attempts.push(Date.now());
 }
-setInterval(backup.tick, 60000).unref();
-setTimeout(backup.tick, 8000).unref();
+setInterval(() => {
+  if (!center?.locked()) backup.tick();
+}, 60000).unref();
+setTimeout(() => {
+  if (!center?.locked()) backup.tick();
+}, 8000).unref();
 let port = Number(process.env.PORT || 3080);
+let writers = 0;
 const http = createServer(async (req, res) => {
   res.setHeader(
     "Content-Security-Policy",
@@ -175,38 +182,25 @@ const http = createServer(async (req, res) => {
       }
       b = JSON.parse(raw);
     }
-    if (path === "/update-preference" && desktop) {
-      const file = location + ".updates";
-      if (typeof b.enabled === "boolean")
-        writeFileSync(file, String(b.enabled), { mode: 0o600 });
-      return send({
-        enabled: existsSync(file) && readFileSync(file, "utf8") === "true",
-      });
-    }
-    if (path === "/updates") {
-      ensure(
-        desktop && (!b.version || u?.Perfil === "Admin"),
-        "Entre como administrador e abra Sobre o programa.",
+    if (path === "/update-preference" && center)
+      return send(center.preferences(b, u?.Perfil === "Admin"));
+    if (path === "/updates" && center) {
+      ensure(!b.version || !writers, "Aguarde a conclusão da operação atual.");
+      return send(
+        await center.run(
+          b.version,
+          () =>
+            !!u &&
+            u.Perfil === "Admin" &&
+            sessions.get(sid) === u &&
+            u.expires > Date.now(),
+        ),
       );
-      try {
-        return send(
-          await update(
-            readFileSync("repository.txt", "utf8").trim(),
-            dirname(location),
-            () => {
-              ensure(sessions.get(sid) === u && u.expires > Date.now());
-              backup.save("Antes da atualização");
-            },
-            b.version,
-          ),
-        );
-      } catch {
-        return send({
-          error: b.version
-            ? "Falha no download, validação ou backup. Atualização cancelada."
-            : "Não foi possível verificar atualizações. Continue usando o sistema local.",
-        });
-      }
+    }
+    ensure(!center?.locked(), "Instalação em andamento.");
+    if (req.method === "POST") {
+      writers++;
+      res.once("close", () => writers--);
     }
     if (download || path === "/imprimir") {
       const id = download ? Number(download[1]) : b.id;

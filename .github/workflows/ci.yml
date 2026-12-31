@@ -31,9 +31,26 @@ jobs:
           bash desktop/prepare.sh
           bash desktop/package.sh
           bash desktop/inspect.sh
-          db=$(node tests/fixtures/fixture.ts)
           dpkg-deb -x dist/*.deb .build/check
           xvfb-run -a node tests/e2e/smoke.ts .build/check/opt/gestao3d/gestao3d
+          # O Electron reiniciado fora do Playwright usa o sandbox de namespaces.
+          if [[ $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null) == 1 ]]; then
+            sudo apparmor_parser -r <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile gestao3d-test /tmp/gestao-updater-*/{base,*/gestao-impressao-3d/Atualizacoes/v*/app}/gestao3d flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          fi
+      - name: Atualização e recuperação DEB
+        timeout-minutes: 5
+        run: xvfb-run -a node tests/e2e/updater.ts .build/check/opt/gestao3d
+      - name: Atualização e recuperação AppImage
+        timeout-minutes: 5
+        run: xvfb-run -a node tests/e2e/updater.ts .build/check/opt/gestao3d dist/*.AppImage
+      - run: |
+          db=$(node tests/fixtures/fixture.ts)
           APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node tests/e2e/smoke.ts dist/*.AppImage
           xvfb-run -a node tests/e2e/import-test.ts "$db" .build/check/opt/gestao3d/gestao3d
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -59,6 +76,10 @@ jobs:
           if (!(Select-String -Path SHA256SUMS -SimpleMatch "$hash  $(Split-Path $exe -Leaf)")) { throw 'Integridade' }
           if ((Start-Process $exe -ArgumentList /S -Wait -PassThru).ExitCode -ne 0) { throw 'Instalação' }
           $dir = "$env:LOCALAPPDATA\Programs\Gestao3D"
+          $stage = "$env:RUNNER_TEMP\Versao de teste"
+          if ((Start-Process $exe -ArgumentList "/S /GESTAOUPDATE /D=$stage" -Wait -PassThru).ExitCode -ne 0) { throw 'Extração da atualização' }
+          if (!(Test-Path "$stage\resources\app\launcher.cjs") -or (Test-Path "$stage\Desinstalar.exe")) { throw 'Instalação privada' }
+          if ((Get-FileHash "$stage\Gestao3D.exe").Hash -ne (Get-FileHash "$dir\Gestao3D.exe").Hash) { throw 'Executável da atualização' }
           $app = Start-Process "$dir\Gestao3D.exe" -PassThru
           Start-Sleep 12
           $app.Refresh()

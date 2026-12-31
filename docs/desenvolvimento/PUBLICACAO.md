@@ -41,3 +41,9 @@ Antes do PR, prepare Fontes-nativas.tar com fontes e patches das versões distri
 O README usa o endereço permanente da versão estável. O comando `npm run docs:check` confere links, imagens, histórico e instruções sem fixar um número de versão no guia de download.
 
 [Voltar ao índice dos manuais](../README.md)
+
+## Compatibilidade do atualizador integrado
+
+A partir da série 2.3, mantenha o identificador do aplicativo, a chave pública e o valor de `RELEASE_REPOSITORY` igual a `Sommellier/gestao-impressao-3d`. Atualize versão, data, primeira entrada de novidades e changelog. O fluxo existente assina `release.json`, com os tamanhos e SHA-256 dos três artefatos, e publica também `release.sig`. A consulta usa a última release estável pública. Tags isoladas, rascunhos e pré-lançamentos não instalam.
+
+Preserve os caminhos de arquivos conferidos por `src/services/installer.ts` e a compatibilidade do diário de ativação com o lançador original. A instalação em teste deve migrar apenas o banco de trabalho e chegar ao login antes da confirmação. Uma rotação de chave ou mudança no lançador exige um plano de transição. Valide também a passagem entre duas releases reais em perfis descartáveis antes da distribuição geral.
