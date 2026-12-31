@@ -47,6 +47,21 @@ function check(ok: any) {
       "Confira números, percentuais, referências e divisores das fórmulas.",
     );
 }
+export function saleFactors(taxa: number, imposto: number, desconto: number) {
+  const net = 1 - (+taxa + +imposto) / 100,
+    discount = 1 - desconto / 100;
+  check(net > 0 && discount > 0);
+  return { net, discount };
+}
+export function marginPrice(
+  cost: number,
+  net: number,
+  discount: number,
+  margin: number,
+) {
+  check(margin >= 0 && margin < 100 * net);
+  return cost / (discount * (net - margin / 100));
+}
 export function calculate(p: any, f: any = formulas) {
   let v: any = Object.create(null);
   for (let k of Object.keys(defaults))
@@ -60,9 +75,8 @@ export function calculate(p: any, f: any = formulas) {
       : p.pintura === "Pintura simples"
         ? v.simples
         : v.complexa;
-  let net = 1 - (v.taxa + v.imposto) / 100,
-    d = 1 - v.desconto / 100;
-  check(net > 0 && d > 0 && v.anos > 0);
+  const { net, discount: d } = saleFactors(v.taxa, v.imposto, v.desconto);
+  check(v.anos > 0);
   v.fator = net * d;
   let out: any = { tinta: v.tinta };
   for (let key of Object.keys(formulas)) {
@@ -103,8 +117,7 @@ export function calculate(p: any, f: any = formulas) {
   }
   for (let k of ["minima", "premium"])
     if (p[k] !== "") {
-      check(v[k] < 100 * net);
-      out[k] = v.custo / (d * (net - v[k] / 100));
+      out[k] = marginPrice(v.custo, net, d, v[k]);
     }
   return {
     ...out,

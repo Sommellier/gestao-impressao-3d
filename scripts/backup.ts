@@ -22,7 +22,7 @@ function verify(file: string) {
   let db = new DatabaseSync(file, { readOnly: true });
   if (
     db.prepare("PRAGMA integrity_check").get()?.integrity_check !== "ok" ||
-    ![1, 2, 3].includes(
+    ![1, 2, 3, 4, 5].includes(
       Number(db.prepare("PRAGMA user_version").get()?.user_version),
     )
   )

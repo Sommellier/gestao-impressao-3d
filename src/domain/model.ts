@@ -33,7 +33,12 @@ export const schemas: any = {
     Fotos: "image",
     Preços: "prices",
   },
+  Tipos: { Nome: "!", Estado: ["Ativo", "Arquivado"] },
   Filamentos: {
+    Nome: "",
+    Observações: "",
+    Efeito: "",
+    Secundária: "",
     Código: "!",
     Marca: "!",
     Cor: "!",
@@ -86,6 +91,7 @@ export const schemas: any = {
     Aprovadas: "#",
     Defeituosas: "#",
     OutrosCustos: "$",
+    Observações: "",
   },
   Vendas: {
     Cliente: "!Clientes",
@@ -150,6 +156,9 @@ export const schemas: any = {
     Tipo: [
       "Estoque",
       "Filamento",
+      "Falta de material",
+      "Perda excessiva",
+      "Divergência",
       "Licença",
       "Prazo",
       "Falha",
@@ -173,6 +182,7 @@ export const details: any = {
   materials: {
     Carretel: "!Filamentos",
     Previsto: "g",
+    PerdaPrevista: "g",
     Consumo: "g",
     Desperdício: "g",
   },
@@ -200,26 +210,7 @@ export const sum = (rows: any[], key: any) =>
   );
 export const cents = (n: number) => Math.round(n * 100);
 export const available = (x: any) =>
-  +(x.Restante ?? x.Total - x.Reservado).toFixed(3);
+  +((x.Restante ?? x.Total) - (x.Reservado || 0)).toFixed(3);
 export function ensure(ok: any, msg = "Dados inválidos") {
   if (!ok) throw Error(msg);
-}
-export function simulate(d: any, x: any) {
-  let by: any = {};
-  for (let m of x.Materiais || [])
-    by[m.Carretel] = (by[m.Carretel] || 0) + Math.round(m.Previsto * 1000);
-  return Object.keys(by)
-    .map((id) => {
-      let r = d.Filamentos.find((a: any) => a.id == id);
-      return (
-        r &&
-        r.Código +
-          " • " +
-          by[id] / 1000 +
-          " g previstos • saldo projetado " +
-          (Math.round(r.Restante * 1000) - by[id]) / 1000 +
-          " g"
-      );
-    })
-    .join(" / ");
 }

@@ -1,3 +1,6 @@
+import { currentMargin } from "./product-pricing.ts";
+import { gram, total, cost as materialCost } from "./filaments.ts";
+import { supplies } from "../modules/colecoes/simulation.ts";
 import { available, sum, today, cents } from "./model.ts";
 let currency = "BRL";
 export function useCurrency(code: string) {
@@ -10,8 +13,9 @@ export function reports(d: any, f: any = {}) {
   let date = (s: string) =>
     !!s && (!f.De || s >= f.De) && (!f.Até || s <= f.Até);
   let match = (x: any) =>
-    ["Categoria", "Material", "Marca", "Cor"].every(
-      (k) => !f[k] || x[k] === f[k],
+    (!f.Categoria || !x.Categoria || x.Categoria === f.Categoria) &&
+    (x.Composição?.length ? x.Composição : [x]).some((l) =>
+      ["Material", "Marca", "Cor"].every((k) => !f[k] || l[k] === f[k]),
     );
   let products = d.Produtos.filter(
     (a: any) => match(a) && (!f.Produto || a.id == f.Produto),
@@ -32,7 +36,7 @@ export function reports(d: any, f: any = {}) {
       Cliente: v.Cliente,
       incompleteCost:
         !Number.isFinite(m.Custo) ||
-        m.Custo <= 0 ||
+        (m.Custo <= 0 && !m.CustoConfirmado) ||
         !Number.isFinite(m.Receita),
       Bruto: (cents(m.Unitário) * m.Quantidade) / 100,
       Custo: (cents(m.Custo) * m.Quantidade) / 100,
@@ -82,7 +86,11 @@ export function reports(d: any, f: any = {}) {
         date(m.Conclusão || m.Início) && (!f.Produto || m.Produto == f.Produto),
     );
   let maintenance = d.Manutenções.filter((m: any) => date(m.Data));
-  let failed = ops.filter((x: any) => x.Estado === "Falhou");
+  let failed = ops.filter(
+    (x: any) =>
+      x.Estado === "Falhou" ||
+      (x.Estado === "Cancelada" && x.CustoMaterial > 0),
+  );
   let cost = sum(lines, "Custo"),
     bruto = sum(lines, "Bruto"),
     net = sum(lines, "Receita"),
@@ -134,6 +142,34 @@ export function reports(d: any, f: any = {}) {
     "Ponto de equilíbrio": net > cost ? (over * bruto) / (net - cost) : "—",
     ROI: inv ? ((profit * 100) / inv).toFixed(1) + "%" : "—",
   };
+  const usageRows = ops
+    .flatMap((o) =>
+      o.Materiais.map((m) => {
+        const reel = d.Filamentos.find((a) => a.id === m.Carretel);
+        const r = reel?.HistóricoOriginal ?? reel;
+        return {
+          Produto: o.Produto,
+          Carretel: m.Código ?? r?.Código,
+          Material: m.Material ?? r?.Material,
+          Marca: m.Marca ?? r?.Marca,
+          Cor: m.Cor ?? r?.Cor,
+          Consumo: total(m),
+          Desperdício: m.Desperdício,
+          Custo: m.Custo ?? (r ? cents(materialCost(r, total(m))) / 100 : 0),
+        };
+      }),
+    )
+    .filter((m) => m.Consumo > 0 && match(m));
+  function consumption(key: string) {
+    return Object.values(Object.groupBy(usageRows, (m: any) => m[key]))
+      .map((rows: any) => ({
+        [key]: rows[0][key],
+        Consumo: gram(sum(rows, "Consumo")),
+        Desperdício: gram(sum(rows, "Desperdício")),
+        Custo: cents(sum(rows, "Custo")) / 100,
+      }))
+      .sort((a, b) => b.Consumo - a.Consumo);
+  }
   let spools = d.Filamentos.filter(match);
   let stock = Object.values(
     Object.groupBy(spools, (m: any) =>
@@ -156,6 +192,8 @@ export function reports(d: any, f: any = {}) {
       Fechados: closed,
       Abertos: live.length - closed,
       Gramas: +g.toFixed(3),
+      Disponível: gram(sum(list, available)),
+      Reservado: gram(sum(list, "Reservado")),
       Kg: +(g / 1000).toFixed(6),
       Mínimo: Math.max(...list.map((s: any) => s.Mínimo)),
       Consumo: sum(usage, "Consumo"),
@@ -197,6 +235,28 @@ export function reports(d: any, f: any = {}) {
       Clientes: group("Cliente"),
       Licenças: group("Licença"),
       Filamentos: stock,
+      "Consumo por material": consumption("Material"),
+      "Consumo por cor": consumption("Cor"),
+      "Consumo por marca": consumption("Marca"),
+      "Consumo por produto": consumption("Produto"),
+      "Carretéis mais usados": consumption("Carretel"),
+      "Saldo baixo": spools
+        .filter((r) => available(r) <= r.Mínimo)
+        .map((r) => ({
+          Código: r.Código,
+          Material: r.Material,
+          Cor: r.Cor,
+          Disponível: available(r),
+          Mínimo: r.Mínimo,
+        })),
+      "Resumo de impressão": [
+        {
+          Consumo: gram(sum(usageRows, "Consumo")),
+          Desperdício: gram(sum(usageRows, "Desperdício")),
+          Custo: cents(sum(usageRows, "Custo")) / 100,
+          "Custo de falhas": cents(sum(failed, "Custo")) / 100,
+        },
+      ],
       Impressoras: printers,
       Falhas: failed,
       Compras: spools.filter((x: any) => date(x.Aquisição)),
@@ -220,13 +280,54 @@ export function alerts(d: any, r: any) {
       add("Licença", p.Nome + " sem autorização válida");
     if (p.Estado === "Ativo" && available(p) <= p.Mínimo)
       add("Estoque", p.Nome + " • " + available(p) + " un.");
-    if (p.Preço) add("Margem", p.Nome, (100 * (p.Preço - p.Custo)) / p.Preço);
+    if (p.Preço) add("Margem", p.Nome, currentMargin(d, p));
+    if (p.RevisarPreço)
+      add("Pendência", p.Nome + " • Revise o custo e o preço de venda");
     if (!r.lines.some((x: any) => x.Produto === p.id))
       add("Sem vendas", p.Nome);
   }
-  for (let x of r.tables.Filamentos)
-    if (x.Gramas <= x.Mínimo)
-      add("Filamento", x.Material + " " + x.Cor + " • " + x.Gramas + " g");
+  for (const o of d.Produção)
+    if (o.ConflitoReserva)
+      a.push("Ordem #" + o.id + " · Confira as reservas anteriores à migração");
+  for (const reel of d.Filamentos) {
+    const free = available(reel);
+    if (free <= reel.Mínimo)
+      add(
+        "Filamento",
+        reel.Código +
+          " · " +
+          (!reel.Restante ? "esgotado" : free + " g livres"),
+      );
+  }
+  function shortage(parts: any[], name: string) {
+    if (
+      parts.length &&
+      parts.every((p) => p.Composição?.length && !p.Revisar) &&
+      !supplies(parts, d.Filamentos, 1).capacity
+    )
+      add("Falta de material", name);
+  }
+  for (const p of d.Produtos)
+    if (p.Estado === "Ativo" || p.Estado === "Sob encomenda")
+      shortage([p], p.Nome);
+  for (const c of d.Coleções || [])
+    if (c.Estado === "Ativa")
+      shortage(
+        d.Produtos.filter((p) => c.Produtos.includes(p.id)),
+        "Coleção " + c.Nome,
+      );
+  for (const o of d.Produção.filter((o) => o.Conclusão)) {
+    const loss = gram(sum(o.Materiais, "Desperdício"));
+    const diff = gram(sum(o.Materiais, (m) => Math.abs(total(m) - m.Previsto)));
+    for (const [t, value, base] of [
+      ["Perda excessiva", loss, 10],
+      ["Divergência", diff, 5],
+    ] as const) {
+      const rule = d.Alertas.find((m) => m.Tipo === t);
+      if (rule?.Ativo !== "Não" && value > (rule?.Limite ?? base))
+        a.push(t + " · Ordem #" + o.id + " · " + value + " g");
+    }
+  }
   for (let x of d.Licenças)
     if (x.Vencimento)
       add("Licença", x.Nome + " • vencimento", days(x.Vencimento), 30);

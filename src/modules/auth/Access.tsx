@@ -1,3 +1,5 @@
+import { userFields } from "./credentials.ts";
+import { Field, Upload, Form, RequiredNote } from "../../components/Forms.tsx";
 import React, { useState } from "react";
 import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import { program, options } from "../../config/program.ts";
@@ -15,17 +17,16 @@ function Password({ name = "Senha", title = "Senha", newUser = false }: any) {
   const [show, S] = useState(false);
   return (
     <div className="secret">
-      <label>
+      <Field>
         {title}
         <input
           required
-          minLength={12}
-          maxLength={128}
+          {...userFields.Senha}
           type={show ? "text" : "password"}
           name={name}
           autoComplete={newUser ? "new-password" : "current-password"}
         />
-      </label>
+      </Field>
       <button
         type="button"
         aria-label={(show ? "Ocultar " : "Mostrar ") + title}
@@ -102,7 +103,8 @@ export function Access({ api, setup, native, file }: any) {
       className="access"
       style={themeStyle(presets.Claro) as React.CSSProperties}
     >
-      <form key={step} onSubmit={submit}>
+      <Form key={step} onSubmit={submit}>
+        <RequiredNote />
         <div className="program">
           <img alt="" src="/brand.svg" />
           <b>{program.name}</b>
@@ -139,35 +141,33 @@ export function Access({ api, setup, native, file }: any) {
                   ][step]}
             </h1>
             {step === 1 && (
-              <label>
+              <Field>
                 Nome completo
                 <input
                   name="Nome"
                   required
-                  minLength={2}
-                  maxLength={100}
+                  {...userFields.Nome}
                   defaultValue={account.Nome}
                 />
-              </label>
+              </Field>
             )}
             {step <= 1 && (
               <>
-                <label>
+                <Field>
                   Nome de usuário
                   <input
                     required
                     name="Login"
+                    {...userFields.Login}
                     autoComplete="username"
-                    minLength={3}
-                    maxLength={50}
                     defaultValue={account.Login}
                   />
-                </label>
+                </Field>
                 {step === -1 && (
-                  <label>
+                  <Field>
                     Código de recuperação
                     <input required name="code" autoComplete="off" />
-                  </label>
+                  </Field>
                 )}
                 <Password
                   newUser={creating}
@@ -187,26 +187,25 @@ export function Access({ api, setup, native, file }: any) {
             )}
             {step === 2 && (
               <>
-                <label>
+                <Field>
                   Nome da empresa
                   <input
                     value={t.name}
                     maxLength={80}
                     onChange={(e) => T({ ...t, name: e.target.value })}
                   />
-                </label>
-                <label>
+                </Field>
+                <Field>
                   Slogan
                   <input
                     value={t.slogan}
                     maxLength={80}
                     onChange={(e) => T({ ...t, slogan: e.target.value })}
                   />
-                </label>
-                <label>
+                </Field>
+                <Field>
                   Logotipo
-                  <input
-                    type="file"
+                  <Upload
                     accept="image/png,image/jpeg,image/webp,image/svg+xml"
                     onChange={async (e) => {
                       const f = e.target.files?.[0];
@@ -223,7 +222,7 @@ export function Access({ api, setup, native, file }: any) {
                       }
                     }}
                   />
-                </label>
+                </Field>
                 {logo && (
                   <button type="button" onClick={() => L("")}>
                     Remover logotipo
@@ -234,7 +233,7 @@ export function Access({ api, setup, native, file }: any) {
             )}
             {step === 3 && (
               <>
-                <label>
+                <Field>
                   Tema
                   <select
                     value={t.preset}
@@ -250,10 +249,10 @@ export function Access({ api, setup, native, file }: any) {
                       <option key={k}>{k}</option>
                     ))}
                   </select>
-                </label>
+                </Field>
                 <div className="colors">
                   {["primary", "secondary", "accent"].map((key) => (
-                    <label key={key}>
+                    <Field key={key}>
                       {colorNames[key]}
                       <input
                         type="color"
@@ -265,7 +264,7 @@ export function Access({ api, setup, native, file }: any) {
                           })
                         }
                       />
-                    </label>
+                    </Field>
                   ))}
                 </div>
                 <article
@@ -285,7 +284,7 @@ export function Access({ api, setup, native, file }: any) {
             {step === 4 && (
               <>
                 <Company o={o} change={O} />
-                <label>
+                <Field>
                   Impressora 3D (opcional)
                   <input
                     placeholder="Modelo"
@@ -293,7 +292,7 @@ export function Access({ api, setup, native, file }: any) {
                     value={printer}
                     onChange={(e) => P(e.target.value)}
                   />
-                </label>
+                </Field>
                 <p>
                   Parâmetros iniciais do simulador. Confira os valores para sua
                   operação.
@@ -303,7 +302,7 @@ export function Access({ api, setup, native, file }: any) {
                   tarifa: "Tarifa por kWh",
                   markup: "Markup (%)",
                 }).map(([k, label]) => (
-                  <label key={k}>
+                  <Field key={k}>
                     {label}
                     <input
                       type="number"
@@ -312,7 +311,7 @@ export function Access({ api, setup, native, file }: any) {
                       value={pricing[k]}
                       onChange={(e) => R({ ...pricing, [k]: e.target.value })}
                     />
-                  </label>
+                  </Field>
                 ))}
               </>
             )}
@@ -351,7 +350,7 @@ export function Access({ api, setup, native, file }: any) {
           <ShieldCheck size={15} /> Acesso local · Versão {program.version}
         </small>
         {native && step === 0 && <Updates api={api} login />}
-      </form>
+      </Form>
     </section>
   );
 }

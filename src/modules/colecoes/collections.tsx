@@ -1,3 +1,5 @@
+import { currentMargin, percent } from "../../domain/product-pricing.ts";
+import { Field } from "../../components/Forms.tsx";
 import { CollectionMetrics } from "./CollectionMetrics.tsx";
 import { useState } from "react";
 import {
@@ -76,11 +78,11 @@ export function Picker({
       )}
       <h2>Produtos da coleção ({ids.length})</h2>
       <div className="grid">
-        <label>
+        <Field>
           Nome ou SKU
           <input type="search" value={q} onChange={(e) => Q(e.target.value)} />
-        </label>
-        <label>
+        </Field>
+        <Field>
           Filtrar categoria
           <select value={category} onChange={(e) => C(e.target.value)}>
             <option value="">Todas</option>
@@ -88,18 +90,18 @@ export function Picker({
               <option key={s}>{s}</option>
             ))}
           </select>
-        </label>
+        </Field>
       </div>
       <div className="choices">
         {filtered.map((p) => (
-          <label key={p.id}>
+          <Field key={p.id}>
             <input
               type="checkbox"
               checked={selected.has(p.id)}
               onChange={() => toggle(p.id)}
             />
             {p.Nome} · {p.SKU}
-          </label>
+          </Field>
         ))}
         {!filtered.length && (
           <p>
@@ -248,15 +250,11 @@ export function Collections({ data, lines, current, edit, product }: any) {
             </b>
             <span>
               Venda {p.Preço ? money(p.Preço) : "—"} · Custo{" "}
-              {p.Custo ? money(p.Custo) : "—"}
+              {p.Custo != null ? money(p.Custo) : "—"}
             </span>
             <span>
-              Margem{" "}
-              {p.Preço && p.Custo
-                ? ((1 - p.Custo / p.Preço) * 100).toFixed(1).replace(".", ",") +
-                  "%"
-                : "—"}{" "}
-              · Disponível {available(p)} un.
+              Margem {percent(currentMargin(data, p))} · Disponível{" "}
+              {available(p)} un.
             </span>
           </button>
         ))}

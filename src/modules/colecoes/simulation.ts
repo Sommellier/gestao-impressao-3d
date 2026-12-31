@@ -1,4 +1,4 @@
-import { cents, sum } from "../../domain/model.ts";
+import { available, cents, sum } from "../../domain/model.ts";
 
 type Part = {
   Nome: string;
@@ -12,7 +12,14 @@ type Part = {
   Cor: string;
   Marca?: string;
 };
-type Reel = { Material: string; Cor: string; Marca: string; Restante: number };
+type Reel = {
+  Filamento?: string;
+  Inativo?: boolean;
+  Material: string;
+  Cor: string;
+  Marca: string;
+  Restante: number;
+};
 type Need = { material: string; color: string; brand: string; unit: number };
 const norm = (v?: string) => v?.trim().toLocaleLowerCase("pt-BR") ?? "";
 const mg = (n: number) => Math.round(n * 1000);
@@ -20,13 +27,13 @@ const positive = (n: number) => Number.isFinite(n) && n > 0;
 export function ratio(n: number | null, d: number | null) {
   return n != null && d != null && d > 0 ? (n * 100) / d : null;
 }
-function supplies(parts: Part[], reels: Reel[], count: number) {
+export function supplies(parts: Part[], reels: Reel[], count: number) {
   const groups = new Map<string, Map<string, Need>>();
-  for (const p of parts) {
-    const key = JSON.stringify([norm(p.Material), norm(p.Cor)]);
+  for (const p of parts.flatMap((a: any) => a.Composição ?? [a])) {
+    const key = p.Filamento ?? JSON.stringify([norm(p.Material), norm(p.Cor)]);
     if (!groups.has(key)) groups.set(key, new Map());
     const group = groups.get(key)!;
-    const brand = norm(p.Marca);
+    const brand = p.Filamento ? "" : norm(p.Marca);
     const need = group.get(brand) ?? {
       material: p.Material,
       color: p.Cor,
@@ -40,9 +47,12 @@ function supplies(parts: Part[], reels: Reel[], count: number) {
   let capacity = Infinity;
   for (const [key, group] of groups) {
     const matches = reels.filter(
-      (r) => JSON.stringify([norm(r.Material), norm(r.Cor)]) === key,
+      (r) =>
+        !r.Inativo &&
+        (r.Filamento ?? JSON.stringify([norm(r.Material), norm(r.Cor)])) ===
+          key,
     );
-    const pool = matches.map((r) => ({ r, left: mg(r.Restante) }));
+    const pool = matches.map((r) => ({ r, left: mg(available(r)) }));
     const total = sum(pool, (x) => x.left);
     capacity = Math.min(
       capacity,
@@ -90,18 +100,20 @@ export function simulateCollection(
   )
     return null;
   const issues: string[] = [];
+  const configured = (p, k) =>
+    positive(p[k]) || (p.Precificação && k !== "Peso" && p[k] === 0);
   for (const p of parts) {
     const missing = ["Peso", "Horas", "Custo", "Preço"].filter(
-      (k) => !positive(p[k]),
+      (k) => !configured(p, k),
     );
     if (!Number.isFinite(p.Perda) || p.Perda < 0) missing.push("desperdício");
-    if (!norm(p.Material)) missing.push("material");
+    if ((p as any).Revisar || !norm(p.Material)) missing.push("material");
     if (!norm(p.Cor)) missing.push("cor");
     if (missing.length)
       issues.push((p.SKU || p.Nome) + " • " + missing.join(", "));
   }
   const total = (k: "Peso" | "Horas" | "Custo" | "Preço", scale: number) =>
-    parts.every((p) => positive(Number(p[k])))
+    parts.every((p) => configured(p, k))
       ? sum(parts, (p) => Math.round(p[k] * scale)) * count
       : null;
   const weight = total("Peso", 1000),
@@ -113,7 +125,12 @@ export function simulateCollection(
     cost = total("Custo", 100),
     sales = total("Preço", 100);
   const materials =
-    consumed && parts.every((p) => norm(p.Material) && norm(p.Cor))
+    consumed &&
+    parts.every(
+      (p: any) =>
+        !p.Revisar &&
+        (p.Composição ?? [p]).every((l) => norm(l.Material) && norm(l.Cor)),
+    )
       ? supplies(parts, reels, count)
       : null;
   const profit = cost != null && sales != null ? sales - cost : null;

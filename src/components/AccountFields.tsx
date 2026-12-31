@@ -1,3 +1,4 @@
+import { Field, Upload, validateFields } from "./Forms.tsx";
 import { useState } from "react";
 import { currencies } from "../config/program.ts";
 export function Code({ value }: any) {
@@ -14,26 +15,26 @@ export function Code({ value }: any) {
 export function Company({ o, change, contact }: any) {
   return contact ? (
     <>
-      <label>
+      <Field>
         CNPJ (opcional)
         <input
           maxLength={30}
           value={o.cnpj}
           onChange={(e) => change({ ...o, cnpj: e.target.value })}
         />
-      </label>
-      <label>
+      </Field>
+      <Field>
         Contato (opcional)
         <input
           maxLength={150}
           value={o.contact}
           onChange={(e) => change({ ...o, contact: e.target.value })}
         />
-      </label>
+      </Field>
     </>
   ) : (
     <>
-      <label>
+      <Field>
         Moeda
         <select
           value={o.currency}
@@ -43,8 +44,8 @@ export function Company({ o, change, contact }: any) {
             <option key={k}>{k}</option>
           ))}
         </select>
-      </label>
-      <label>
+      </Field>
+      <Field>
         Unidade de massa preferida
         <select
           value={o.unit}
@@ -53,7 +54,7 @@ export function Company({ o, change, contact }: any) {
           <option value="g">Gramas</option>
           <option value="kg">Quilogramas</option>
         </select>
-      </label>
+      </Field>
     </>
   );
 }
@@ -77,37 +78,40 @@ export function Restore({ native, file, api, first = false }: any) {
           : "Uma cópia de segurança será criada antes da substituição. Depois, entre com os dados da conta restaurada."}
       </p>
       {!native && (
-        <label>
+        <Field>
           Arquivo de backup
-          <input
-            type="file"
+          <span className="requiredMark" aria-hidden="true" />
+          <Upload
+            aria-required="true"
             accept=".db,.g3backup"
             onChange={(e) => F(e.target.files?.[0])}
           />
-        </label>
+        </Field>
       )}
-      <label>
+      <Field>
         Chave do backup (se necessário)
         <input
           type="password"
           value={key}
           onChange={(e) => K(e.target.value)}
         />
-      </label>
+      </Field>
       {!first && (
-        <label>
+        <Field>
           Senha atual
           <input
             type="password"
+            required
             value={password}
             onChange={(e) => P(e.target.value)}
           />
-        </label>
+        </Field>
       )}
       <button
         type="button"
         disabled={busy || (!native && !backup)}
-        onClick={async () => {
+        onClick={async (e) => {
+          if (!validateFields(e.currentTarget.closest("details"))) return;
           if (
             !first &&
             !confirm("Substituir os registros desta instalação pelos da cópia?")

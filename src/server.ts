@@ -238,6 +238,19 @@ const http = createServer(async (req, res) => {
         res.end(model.content);
         return;
       }
+      const state = JSON.parse(
+        String(db.prepare("select body from state").get()?.body),
+      );
+      ensure(
+        state.Produção.some(
+          (o) =>
+            o.id === b.ordem &&
+            o.Produto === id &&
+            ["Aguardando", "Em produção", "Pausada"].includes(o.Estado) &&
+            o.Materiais.some((m) => m.Previsto > 0),
+        ),
+        "Prepare e reserve a impressão antes de abrir o arquivo.",
+      );
       await openStudio(model);
       return send({ ok: true });
     }
@@ -472,6 +485,7 @@ const http = createServer(async (req, res) => {
       let { body, revision }: any = db.prepare("select * from state").get(),
         d = JSON.parse(body);
       d.Coleções ??= [];
+      d.Tipos ??= [];
       if (path === "/save") {
         ensure(
           b.revision === revision,

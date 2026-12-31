@@ -1,3 +1,4 @@
+import { Field } from "../../components/Forms.tsx";
 import { useState, useEffect } from "react";
 import { program } from "../../config/program.ts";
 export function Updates({ api, login = false }: any) {
@@ -36,7 +37,7 @@ export function Updates({ api, login = false }: any) {
       <button type="button" disabled={busy} onClick={() => run()}>
         Verificar atualizações
       </button>
-      <label>
+      <Field>
         <input
           type="checkbox"
           checked={auto}
@@ -52,7 +53,7 @@ export function Updates({ api, login = false }: any) {
           }}
         />{" "}
         Verificar automaticamente ao iniciar
-      </label>
+      </Field>
       <details>
         <summary>Consultar novidades da versão</summary>
         {program.changes.map((s) => (
