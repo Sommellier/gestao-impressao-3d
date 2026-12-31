@@ -21,7 +21,7 @@ O esbuild gera os bundles. `desktop/stage.mjs` inclui os arquivos de execução 
 
 [Voltar ao índice dos manuais](../README.md)
 
-## Relatório técnico da atualização integrada · 2.3.0 em desenvolvimento
+## Relatório técnico da atualização integrada · 2.3.0
 
 ### Fluxo e responsabilidades
 

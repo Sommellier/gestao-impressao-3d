@@ -1,6 +1,6 @@
 # Atualização pelo aplicativo
 
-A instalação integrada começa na versão 2.3.0, ainda em desenvolvimento. Quem usa uma versão anterior precisa primeiro instalar uma distribuição com este recurso, usando a mesma conta do computador. Guarde antes um [backup protegido e sua chave](BACKUP.md). O aplicativo de desenvolvimento no navegador não instala atualizações.
+A instalação integrada começa na versão 2.3.0. Quem usa uma versão anterior precisa primeiro instalar uma distribuição com este recurso, usando a mesma conta do computador. Guarde antes um [backup protegido e sua chave](BACKUP.md). O aplicativo de desenvolvimento no navegador não instala atualizações.
 
 ## Como atualizar
 

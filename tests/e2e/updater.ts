@@ -17,6 +17,7 @@ import {
   mkdtempSync,
   existsSync,
   rmSync,
+  readdirSync,
 } from "node:fs";
 import { resolve, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -242,6 +243,12 @@ for (const fail of [true, false]) {
   } finally {
     await app.close().catch(() => {});
   }
+  assert(
+    readdirSync(home).some((name) =>
+      name.startsWith("gestao.db.antes-v" + (schemaVersion + 1) + "-"),
+    ),
+    "A migração de teste precisa ter começado",
+  );
   const restored = new DatabaseSync(location, { readOnly: true });
   assert.equal(
     restored.prepare("pragma user_version").get().user_version,

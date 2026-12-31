@@ -34,6 +34,16 @@ jobs:
           db=$(node tests/fixtures/fixture.ts)
           dpkg-deb -x dist/*.deb .build/check
           xvfb-run -a node tests/e2e/smoke.ts .build/check/opt/gestao3d/gestao3d
+          # O Electron reiniciado fora do Playwright usa o sandbox de namespaces.
+          if [[ $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null) == 1 ]]; then
+            sudo apparmor_parser -r <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile gestao3d-test /tmp/gestao-updater-*/{base,*/gestao-impressao-3d/Atualizacoes/v*/app}/gestao3d flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          fi
           xvfb-run -a node tests/e2e/updater.ts .build/check/opt/gestao3d
           xvfb-run -a node tests/e2e/updater.ts .build/check/opt/gestao3d dist/*.AppImage
           APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node tests/e2e/smoke.ts dist/*.AppImage

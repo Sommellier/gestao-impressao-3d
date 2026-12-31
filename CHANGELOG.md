@@ -1,6 +1,6 @@
 # Histórico
 
-## 2.3.0 · Atualização integrada (em desenvolvimento)
+## 2.3.0 · Atualização integrada
 
 - Central com preferências, notas e histórico. O aplicativo verifica a assinatura do pacote, cria uma cópia protegida e testa a nova versão antes de confirmar a troca.
 

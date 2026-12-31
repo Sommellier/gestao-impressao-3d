@@ -77,7 +77,7 @@ Crie a conta de administrador, guarde o código de recuperação e informe o nom
 
 ## Atualizações e backup
 
-Na versão 2.3.0 em desenvolvimento, acesse **Configurações → Sobre o programa** como administrador. Confira as novidades e clique em **Atualizar agora**. O aplicativo valida o pacote, verifica o backup e reinicia. Instalações anteriores precisam receber uma primeira versão com o atualizador integrado.
+Na versão 2.3.0, acesse **Configurações → Sobre o programa** como administrador. Confira as novidades e clique em **Atualizar agora**. O aplicativo valida o pacote, verifica o backup e reinicia. Instalações anteriores precisam receber uma primeira versão com o atualizador integrado.
 
 [Como atualizar](docs/usuario/ATUALIZACAO.md) · [Backup e restauração](docs/usuario/BACKUP.md) · [Todos os manuais](docs/README.md)
 
