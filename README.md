@@ -129,4 +129,4 @@ Use [Issues](https://github.com/Sommellier/gestao-impressao-3d/issues) para repo
 O código está disponível para consulta e adaptação sob essas restrições. Os termos valem para o material publicado sob a nova licença. A [versão 2.1.1](https://github.com/Sommellier/gestao-impressao-3d/blob/v2.1.1/LICENSE) mantém as permissões concedidas na publicação original. Consulte também os [termos de terceiros](docs/seguranca/TERCEIROS.md).
 
 Salve Maria<br>
-E que vida Cristo Rei
+E que viva Cristo Rei!
