@@ -24,6 +24,6 @@ Veja as [capturas das telas](../README.md#capturas-de-tela).
 - [Privacidade e armazenamento](seguranca/PRIVACIDADE.md)
 - [Relatório de segurança](seguranca/RELATORIO_SEGURANCA.md)
 - [Comunicar uma vulnerabilidade](../.github/SECURITY.md)
-- [Licença MIT](../LICENSE) e [avisos de terceiros](seguranca/TERCEIROS.md)
+- [Licença Sommellier de uso gratuito](../LICENSE) e [avisos de terceiros](seguranca/TERCEIROS.md)
 
 [Voltar à apresentação](../README.md) · [Histórico de versões](../CHANGELOG.md)

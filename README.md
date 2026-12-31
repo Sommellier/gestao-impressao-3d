@@ -2,9 +2,11 @@
 
 [![Instaladores](https://github.com/Sommellier/gestao-impressao-3d/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Sommellier/gestao-impressao-3d/actions/workflows/ci.yml)
 [![Testes](https://github.com/Sommellier/gestao-impressao-3d/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Sommellier/gestao-impressao-3d/actions/workflows/tests.yml)
-[![Licença MIT](https://img.shields.io/github/license/Sommellier/gestao-impressao-3d)](LICENSE)
+[Licença de uso gratuito](LICENSE)
 
 [Baixar o aplicativo](https://github.com/Sommellier/gestao-impressao-3d/releases/latest) · [Instalação](docs/usuario/INSTALACAO.md) · [Todos os manuais](docs/README.md)
+
+**Uso gratuito, inclusive em empresas.** A [licença atual](#licença) proíbe vender o software ou cobrar pelo acesso, mesmo após modificações. Cada download segue a licença que acompanha a respectiva versão.
 
 ## Sobre o projeto
 
@@ -56,6 +58,8 @@ As telas foram capturadas no aplicativo com um perfil temporário e dados de dem
 ## Como baixar
 
 [Consultar a versão estável mais recente](https://github.com/Sommellier/gestao-impressao-3d/releases/latest)
+
+A versão 2.1.1 foi publicada antes da mudança de licença. Consulte os [termos que acompanham essa versão](https://github.com/Sommellier/gestao-impressao-3d/blob/v2.1.1/LICENSE).
 
 Na versão marcada como **Latest**, abra **Assets** e escolha um arquivo para seu computador de 64 bits.
 
@@ -118,7 +122,11 @@ Use [Issues](https://github.com/Sommellier/gestao-impressao-3d/issues) para repo
 
 ## Licença
 
-O código próprio é gratuito sob a [licença MIT](LICENSE), inclusive para uso comercial, modificação e redistribuição, preservados os avisos exigidos. Consulte os [termos de terceiros](docs/seguranca/TERCEIROS.md).
+**Você pode usar o sistema gratuitamente na sua empresa e cobrar pelas peças que vender.** Também pode estudar, modificar e compartilhar o programa de graça, mantendo os créditos e as condições da [Licença Sommellier](LICENSE).
+
+**É proibido vender o aplicativo ou cobrar pelo acesso**, inclusive por assinatura, hospedagem como serviço, pacote pago ou versão modificada com outro nome. Treinamento e suporte opcionais podem ser cobrados se o acesso ao sistema continuar gratuito.
+
+O código está disponível para consulta e adaptação sob essas restrições. Os termos valem para o material publicado sob a nova licença. A [versão 2.1.1](https://github.com/Sommellier/gestao-impressao-3d/blob/v2.1.1/LICENSE) mantém as permissões concedidas na publicação original. Consulte também os [termos de terceiros](docs/seguranca/TERCEIROS.md).
 
 Salve Maria<br>
 E que vida Cristo Rei

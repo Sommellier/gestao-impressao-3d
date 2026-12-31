@@ -1,6 +1,6 @@
 # Código e recursos de terceiros
 
-A licença MIT do projeto cobre as contribuições originais licenciadas por Sommellier. Não concede direitos sobre marcas, fotografias, modelos de impressão, arquivos importados ou outros bens de terceiros. As telas da documentação usam cadastros fictícios. Bambu Studio não acompanha o programa.
+A [Licença Sommellier](../../LICENSE) permite o uso empresarial gratuito e proíbe vender o aplicativo ou cobrar pelo acesso, mesmo após modificações. Os direitos concedidos na versão 2.1.1 permanecem conforme o [aviso original](../licenses/AVISO-2.1.1.txt). As bibliotecas abaixo conservam suas próprias licenças. A licença do aplicativo não concede direitos sobre marcas, fotografias, modelos de impressão, arquivos importados ou outros bens de terceiros. As telas da documentação usam cadastros fictícios. Bambu Studio não acompanha o programa.
 
 | Componente | Avisos e termos |
 |---|---|

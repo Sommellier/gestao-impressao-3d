@@ -15,6 +15,7 @@ for (const dir of ["linux", "win32"]) {
     "LICENSE",
     "docs/seguranca/TERCEIROS.md",
     "LICENSES.txt",
+    "docs/licenses/AVISO-2.1.1.txt",
     "docs/licenses/LGPL-3",
     "docs/licenses/LGPL-2.1",
     "docs/licenses/GPL-3",

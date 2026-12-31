@@ -8,4 +8,4 @@ Para reportar um defeito, abra uma issue com versão, plataforma, passos de repr
 4. Execute os [testes](../docs/desenvolvimento/TESTES.md). Confira o diff e as capturas antes de enviar. Não inclua bancos, tokens, chaves ou conteúdo comercial.
 5. Abra um pull request contra main. Explique o efeito para quem usa o aplicativo, como conferir a mudança e quais testes ficaram pendentes. Atualize o histórico quando houver mudança para o usuário.
 
-Revisões de texto, melhorias de acessibilidade e reprodução de problemas em outros sistemas também são bem-vindas. Ao contribuir, confirme que pode licenciar seu código sob a MIT e identifique materiais de terceiros. Siga o [código de conduta](CODE_OF_CONDUCT.md).
+Revisões de texto, melhorias de acessibilidade e reprodução de problemas em outros sistemas também são bem-vindas. Ao contribuir, confirme que tem autorização para disponibilizar sua contribuição sob a [Licença Sommellier](../LICENSE), inclusive com as restrições de venda e acesso pago. Identifique materiais de terceiros e suas licenças. Siga o [código de conduta](CODE_OF_CONDUCT.md).
