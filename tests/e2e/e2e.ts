@@ -207,12 +207,29 @@ try {
   await fill("SKU", "A");
   await fill("Categoria", "Arte");
   await fill("Preço (R$)", "15");
+  await p
+    .getByLabel("Modo de precificação", { exact: true })
+    .selectOption("Manual");
+  await p.getByLabel("Custo de produção", { exact: true }).selectOption("1");
   await fill("Custo (R$)", "5");
+  await click("Adicionar filamento");
   await fill("Peso (g)", "100");
   await fill("Perda (g)", "10");
   await fill("Horas", "1.5");
-  await fill("Material", "PLA");
+  await click("Cadastrar novo filamento");
+  await fill("Código", "LAB-Azul");
+  await fill("Marca do filamento", "Oficina");
   await fill("Cor", "Azul");
+  await fill("Tipo de material", "PLA");
+  await fill("Peso original (g)", "400");
+  await fill("Valor (R$)", "100");
+  await click("Salvar");
+  await p.getByRole("button", { name: "Alterar filamento" }).waitFor();
+  assert.equal(await p.getByLabel("SKU", { exact: true }).inputValue(), "A");
+  assert.equal(
+    await p.getByLabel("Peso (g)", { exact: true }).inputValue(),
+    "100",
+  );
   await p.locator("[accept*=jpeg]").setInputFiles({
     name: "a.png",
     mimeType: "image/png",
@@ -282,8 +299,9 @@ try {
   }
   if (process.env.TEST_STUDIO === "1") {
     await printButton.click();
-    await p.getByText(/Abertura solicitada/).waitFor({ timeout: 10000 });
-    console.log("Abertura real solicitada pelo botão no Chromium");
+    await p.getByText("Preparar impressão", { exact: true }).waitFor();
+    await click("Fechar");
+    await click("Teste");
   }
   await checkDownload("Peça.stl", stl);
   await putFile("falso.stl", Buffer.from("inválido"));
@@ -510,6 +528,222 @@ try {
   console.log(
     "Coleções • capa, filtro, ordem, produto, indicadores, persistência, arquivo e exclusão OK",
   );
+  await add("Impressoras", {
+    Modelo: "Bambu Lab A1 Combo",
+    Aquisição: "2026-01-01",
+  });
+  await p.setViewportSize({ width: 1280, height: 850 });
+  await p.reload();
+  await click("Filamentos");
+  await p.getByText("Tipos de material").click();
+  await click("Novo tipo");
+  await fill("Nome", "PLA Teste");
+  await click("Salvar");
+  await p.getByText("PLA Teste · Ativo").waitFor();
+  for (const [cor, hex] of [
+    ["Preto", "#111111"],
+    ["Branco", "#ffffff"],
+  ]) {
+    await click("Adicionar");
+    await fill("Código", "LAB-" + cor);
+    await fill("Marca do filamento", "Masterprint");
+    await fill("Cor", cor);
+    await fill("Código da cor", hex);
+    await fill("Tipo de material", "PLA Teste");
+    await fill("Peso original (g)", "1000");
+    await fill("Valor (R$)", "100");
+    await click("Salvar");
+    await p
+      .locator(".reel")
+      .filter({ hasText: "LAB-" + cor })
+      .waitFor();
+  }
+  await p.reload();
+  await click("Filamentos");
+  assert.equal(await p.locator('.reel svg rect[fill="#111111"]').count(), 1);
+  assert((await p.locator(".reel svg").first().boundingBox()).height > 90);
+  await p.getByLabel("Filtrar por Cor", { exact: true }).selectOption("Branco");
+  assert.equal(await p.locator(".reel").count(), 1);
+  await click("Produtos");
+  const selected = (await post("state")).d.Produtos.find((q) => q.id === id);
+  await click(selected.Nome);
+  if (await printButton.isDisabled()) {
+    await putFile("laboratorio.stl", stl);
+    await click("Salvar");
+    await click(selected.Nome);
+  }
+  await click("Alterar filamento");
+  await fill("Pesquisar filamento", "Masterprint PLA preto");
+  await p.locator(".pickList button").filter({ hasText: "Preto" }).click();
+  await fill("Peso (g)", "95");
+  await fill("Perda (g)", "5");
+  await click("Adicionar filamento");
+  const line = p.locator(".filamentLine").nth(1);
+  await line.getByLabel("Filamento cadastrado").click();
+  await line.locator(".pickList button").filter({ hasText: "Branco" }).click();
+  await line.getByLabel("Peso (g)").fill("100");
+  await line.getByLabel("Perda (%)").fill("5");
+  assert.equal(await line.getByLabel("Perda (g)").inputValue(), "5");
+  await p.setViewportSize({ width: 1280, height: 1100 });
+  await p.locator(".composition .totals").getByText(/20,50/).waitFor();
+  await p
+    .locator(".composition")
+    .screenshot({ path: ".build/ui-review/multicolorida.png" });
+  const firstWeight = p.locator(".composition").getByLabel("Peso (g)").first();
+  await firstWeight.fill("195");
+  await fill("Custo (R$)", "25");
+  await fill("Preço (R$)", "50");
+  await fill("Margem desejada (%)", "40");
+  const panel = p.locator(".productPricing");
+  await click("Salvar");
+  await click(selected.Nome);
+  await panel.getByText(/Custo registrado.*25,00.*Diferença.*5,50/).waitFor();
+  await click("Aplicar custo calculado");
+  const value = (name) => p.getByLabel(name, { exact: true }).inputValue();
+  assert.equal(await value("Custo (R$)"), "30.5");
+  await click("Restaurar cálculo automático");
+  await panel.getByText("39,00%", { exact: true }).waitFor();
+  assert.match(await panel.innerText(), /19,50/);
+  await panel.screenshot({ path: ".build/ui-review/precificacao.png" });
+  await click("Aplicar preço sugerido");
+  assert.equal(await value("Preço (R$)"), "50.84");
+  await fill("Preço (R$)", "15");
+  await panel.getByText(/Prejuízo por unidade/).waitFor();
+  await firstWeight.fill("95");
+  assert.equal(await value("Custo (R$)"), "20.5");
+  await click("Recalcular precificação");
+  await p.setViewportSize({ width: 1280, height: 850 });
+  await click("Adicionar filamento");
+  await p.getByRole("button", { name: "Remover filamento" }).last().click();
+  await click("Salvar");
+  await click(selected.Nome);
+  await printButton.click();
+  await p.getByText("Preparar impressão", { exact: true }).waitFor();
+  await p.getByText("Saldo previsto 900 g").waitFor();
+  await p.getByText("Saldo previsto 895 g").waitFor();
+  const inclusive = p
+    .getByLabel("Total do fatiador já inclui desperdício")
+    .first();
+  await inclusive.check();
+  assert.equal(await p.getByLabel("Total do fatiador (g)").inputValue(), "100");
+  await p.getByText(/Consumo total 205 g/).waitFor();
+  await inclusive.uncheck();
+  await p.setViewportSize({ width: 375, height: 760 });
+  assert(
+    await p.locator("form").evaluate((f) => f.scrollWidth <= f.clientWidth + 1),
+  );
+  await p.setViewportSize({ width: 1280, height: 850 });
+  await fill("Quantidade", "11");
+  await p.getByText(/Faltam 100 g/).waitFor();
+  await fill("Quantidade", "1");
+  await p.getByText(/Consumo total 205 g/).waitFor();
+  if (process.env.TEST_STUDIO !== "1")
+    await p.route("**/imprimir", (route) =>
+      route.fulfill({ json: { ok: true } }),
+    );
+  await click("Reservar e abrir no Bambu Studio");
+  await p.getByText(/Abertura solicitada/).waitFor();
+  await p.unroute("**/imprimir");
+  a = await post("state");
+  const order = a.d.Produção[0];
+  await p.reload();
+  await click("Produção");
+  assert.deepEqual(
+    a.d.Filamentos.slice(0, 2).map((r) => [r.Restante, r.Reservado]),
+    [
+      [1000, 105],
+      [1000, 100],
+    ],
+  );
+  const finish = (overrides = {}) =>
+    post("save", {
+      kind: "Produção",
+      id: order.id,
+      revision: a.revision,
+      token: randomUUID(),
+      row: {
+        ...order,
+        Estado: "Concluída",
+        Aprovadas: 1,
+        Materiais: order.Materiais.map((m) => ({
+          ...m,
+          Consumo: m.Previsto - m.PerdaPrevista,
+          Desperdício: m.PerdaPrevista,
+        })),
+        ...overrides,
+      },
+    });
+  // Erro de aprovação ocorre depois do cálculo e das baixas em memória.
+  assert((await finish({ Aprovadas: 2 })).error);
+  assert.deepEqual(await post("state").then((v) => v.d), a.d);
+  assert(
+    (
+      await finish({
+        Materiais: order.Materiais.map((m, i) => ({
+          ...m,
+          Consumo: i ? 1001 : 100,
+        })),
+      })
+    ).error,
+  );
+  assert.deepEqual(await post("state").then((v) => v.d), a.d);
+  const collision = await save("Produção", {
+    ...order,
+    Materiais: [
+      { Carretel: order.Materiais[0].Carretel, Previsto: 901 },
+      { Carretel: order.Materiais[1].Carretel, Previsto: 1 },
+    ],
+  });
+  assert.match(collision.error, /insuficiente/);
+  await click(String(order.id));
+  await p.getByLabel("Estado", { exact: true }).selectOption("Concluída");
+  await click("Confirmar encerramento");
+  await p.getByText("Concluída", { exact: true }).waitFor();
+  a = await post("state");
+  assert.deepEqual(
+    a.d.Filamentos.slice(0, 2).map((r) => [r.Restante, r.Reservado]),
+    [
+      [895, 0],
+      [900, 0],
+    ],
+  );
+  assert.equal(a.d.Produção[0].CustoMaterial, 20.5);
+  assert.match((await finish()).error, /encerrada/);
+  assert.deepEqual((await post("state")).d, a.d);
+  assert.equal(a.d.Produtos.find((p) => p.id === id).Total, selected.Total + 1);
+  console.log(
+    "Carretéis, cores, composição, preparo, reserva e confirmação multicolorida OK",
+  );
+  await p.setViewportSize({ width: 375, height: 760 });
+  const request = {
+    ...order,
+    Estado: "Aguardando",
+    Materiais: [
+      { Carretel: order.Materiais[0].Carretel, Previsto: 900 },
+      { Carretel: order.Materiais[1].Carretel, Previsto: 1 },
+    ],
+  };
+  const races = await Promise.all([
+    save("Produção", request),
+    save("Produção", request),
+  ]);
+  assert.equal(races.filter((result) => result.d).length, 1);
+  assert.equal(races.filter((result) => result.error).length, 1);
+  a = await post("state");
+  const reserved = a.d.Produção[0];
+  assert.equal(reserved.Materiais[0].Previsto, 900);
+  a = await post("save", {
+    kind: "Produção",
+    id: reserved.id,
+    revision: a.revision,
+    token: randomUUID(),
+    row: { ...reserved, Estado: "Cancelada" },
+  });
+  assert.equal(a.d.Filamentos[1].Restante, 900);
+  assert.equal(a.d.Filamentos[1].Reservado, 0);
+  console.log(
+    "Duas solicitações concorrentes, uma reserva e cancelamento sem baixa OK",
+  );
   await add("Usuários", {
     Nome: "Conta Consulta",
     Login: "consulta",
@@ -552,6 +786,8 @@ try {
   );
   await post("login", { Login: "consulta", Senha: key });
   assert((await post("backup/status")).error);
+  for (const kind of ["Tipos", "Filamentos", "Produção"])
+    assert.equal((await save(kind, {})).error, "Acesso negado");
   assert((await post("setup", {})).error);
   assert.equal(
     (await p.request.post(url + "/appearance", { data: baseline })).status(),

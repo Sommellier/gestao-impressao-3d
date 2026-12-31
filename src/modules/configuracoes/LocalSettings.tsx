@@ -1,3 +1,8 @@
+import {
+  Field,
+  RequiredNote,
+  ValidatedSection,
+} from "../../components/Forms.tsx";
 import { useState, useEffect } from "react";
 import { program } from "../../config/program.ts";
 import { Code, Company, Restore } from "../../components/AccountFields.tsx";
@@ -40,14 +45,15 @@ export function LocalSettings({
     if (page === sections[1]) run(async () => I(await api("backup/status")));
   }, []);
   const passwordField = (
-    <label>
+    <Field>
       Senha atual
       <input
         type="password"
+        required
         value={password}
         onChange={(e) => P(e.target.value)}
       />
-    </label>
+    </Field>
   );
   const config = async (choose = false) => {
     I(
@@ -70,6 +76,7 @@ export function LocalSettings({
   return (
     <article className="localSettings">
       <fieldset disabled={busy}>
+        <RequiredNote />
         {page === sections[0] && (
           <>
             <Company o={o} change={O} contact />
@@ -115,7 +122,7 @@ export function LocalSettings({
                 </button>
               )}
             </div>
-            <label>
+            <Field>
               Backup automático
               <select
                 value={String(info.auto)}
@@ -126,8 +133,8 @@ export function LocalSettings({
                 <option value="true">Diário com o aplicativo aberto</option>
                 <option value="false">Desativado</option>
               </select>
-            </label>
-            <label>
+            </Field>
+            <Field>
               Hora local
               <input
                 type="number"
@@ -137,7 +144,7 @@ export function LocalSettings({
                 value={info.hour}
                 onChange={(e) => I({ ...info, hour: e.target.value })}
               />
-            </label>
+            </Field>
             <button onClick={() => run(() => config())}>
               Salvar agendamento
             </button>
@@ -147,24 +154,26 @@ export function LocalSettings({
               outra instalação. As exportações avulsas são arquivos sem
               criptografia.
             </p>
-            {passwordField}
-            <div className="row">
-              <button
-                onClick={() =>
-                  run(async () =>
-                    K((await api("backup/key", { password })).key),
-                  )
-                }
-              >
-                Mostrar chave de backup
-              </button>
-              <button onClick={() => run(() => download("database"))}>
-                Exportar banco
-              </button>
-              <button onClick={() => run(() => download("attachments"))}>
-                Exportar anexos
-              </button>
-            </div>
+            <ValidatedSection>
+              {passwordField}
+              <div className="row">
+                <button
+                  onClick={() =>
+                    run(async () =>
+                      K((await api("backup/key", { password })).key),
+                    )
+                  }
+                >
+                  Mostrar chave de backup
+                </button>
+                <button onClick={() => run(() => download("database"))}>
+                  Exportar banco
+                </button>
+                <button onClick={() => run(() => download("attachments"))}>
+                  Exportar anexos
+                </button>
+              </div>
+            </ValidatedSection>
             {secret && <code>{secret}</code>}
             <Restore native={native} file={file} api={api} />
             <h3>Histórico de backups</h3>
@@ -184,16 +193,18 @@ export function LocalSettings({
               Gere um código pessoal para redefinir a senha sem internet.
               Guarde-o em local seguro.
             </p>
-            {passwordField}
-            <button
-              onClick={() =>
-                run(async () =>
-                  K((await api("access-code", { password })).code),
-                )
-              }
-            >
-              Gerar novo código
-            </button>
+            <ValidatedSection>
+              {passwordField}
+              <button
+                onClick={() =>
+                  run(async () =>
+                    K((await api("access-code", { password })).code),
+                  )
+                }
+              >
+                Gerar novo código
+              </button>
+            </ValidatedSection>
             {secret && <Code value={secret} />}
           </>
         )}

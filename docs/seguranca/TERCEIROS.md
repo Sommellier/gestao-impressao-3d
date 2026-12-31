@@ -15,9 +15,9 @@ As bibliotecas nativas são distribuídas separadamente do código do aplicativo
 
 O arquivo LICENSES.txt no pacote reúne avisos das dependências empacotadas. Os textos individuais nos módulos nativos e no diretório do runtime permanecem aplicáveis. A lista não altera as licenças originais.
 
-## Fontes e reconstrução da distribuição 2.1.1
+## Fontes e reconstrução das distribuições 2.1.1 e 2.2.0
 
-Na [release 2.1.1](https://github.com/Sommellier/gestao-impressao-3d/releases/tag/v2.1.1), baixe **Fontes-nativas.tar** ao lado dos instaladores. Descompacte com `tar xf Fontes-nativas.tar` numa pasta vazia. Confira `sha256sum -c SHA256SUMS` dentro dela. O índice `origens.tsv` identifica cada arquivo, endereço original e hash. Os avisos e licenças dos autores continuam dentro das árvores de fontes. Os termos da aplicação não restringem os direitos concedidos pelas licenças dessas bibliotecas.
+Na [página de versões](https://github.com/Sommellier/gestao-impressao-3d/releases), baixe **Fontes-nativas.tar** ao lado dos instaladores. Descompacte com `tar xf Fontes-nativas.tar` numa pasta vazia. Confira `sha256sum -c SHA256SUMS` dentro dela. O índice `origens.tsv` identifica cada arquivo, endereço original e hash. Os avisos e licenças dos autores continuam dentro das árvores de fontes. Os termos da aplicação não restringem os direitos concedidos pelas licenças dessas bibliotecas.
 
 ### Sharp 0.35.6
 

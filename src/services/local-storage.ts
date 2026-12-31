@@ -1,3 +1,4 @@
+import { migrateCatalog } from "../domain/catalog.ts";
 import { DatabaseSync } from "node:sqlite";
 import {
   readFileSync,
@@ -19,7 +20,18 @@ import { ensure } from "../domain/model.ts";
 import { initial } from "../modules/configuracoes/theme.ts";
 import { program } from "../config/program.ts";
 
-const schemaVersion = 3;
+import { migrateFilaments } from "../domain/filaments.ts";
+function upgradeState(db: DatabaseSync, v: number) {
+  const record = db.prepare("SELECT body FROM state WHERE id=1").get();
+  if (record) {
+    const d = JSON.parse(String(record.body));
+    if (v < 4) migrateFilaments(d);
+    migrateCatalog(d);
+    if (JSON.stringify(d) !== record.body)
+      db.prepare("UPDATE state SET body=? WHERE id=1").run(JSON.stringify(d));
+  }
+}
+export const schemaVersion = 5;
 export function migrate(db: DatabaseSync, filename: string) {
   const v = Number(db.prepare("pragma user_version").get()?.user_version);
   ensure(
@@ -45,6 +57,7 @@ export function migrate(db: DatabaseSync, filename: string) {
     try {
       for (let n = v + 1; n <= schemaVersion; n++)
         db.exec(readFileSync("database/migrations/00" + n + ".sql", "utf8"));
+      upgradeState(db, v);
       ensure(
         db.prepare("pragma integrity_check").get()?.integrity_check === "ok",
         "Falha ao validar migração",
@@ -301,6 +314,7 @@ export function backups(db: DatabaseSync, filename: string) {
         db.prepare(
           "insert or ignore into appearance(id,revision,body) values(1,0,?)",
         ).run(JSON.stringify(initial));
+        if (v < schemaVersion) upgradeState(db, v);
         log("Restaurado", "Banco local");
         db.exec("COMMIT");
       } catch (e) {

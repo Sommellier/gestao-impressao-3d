@@ -1,8 +1,14 @@
 # Histórico
 
-## Alterações ainda não publicadas
+## 2.2.0 · Filamentos, produção e precificação
 
-A [Licença Sommellier](LICENSE) permite o uso gratuito em empresas e proíbe a venda do programa e o acesso pago, inclusive em versões modificadas. A mudança preserva os direitos das versões já distribuídas.
+- Produtos vinculados ao tipo de filamento e reposição de carretéis equivalentes. A produção reserva material e registra consumo e desperdício por cor.
+- Custo automático e preço ajustável em novos produtos. Simule margens e confira o impacto de reajustes antes de aplicar. Produtos antigos preservam os valores registrados até a ativação do cálculo automático.
+- Formulários responsivos, validação de campos, paginação e exportação dos registros filtrados.
+
+Antes de atualizar, guarde um backup completo e a chave. A primeira abertura migra o banco para o esquema 5. Revise composições sem correspondência única. Para voltar à versão anterior, restaure nela o backup feito antes da atualização.
+
+A [Licença Sommellier](https://github.com/Sommellier/gestao-impressao-3d/blob/v2.2.0/LICENSE) permite o uso gratuito em empresas e proíbe a venda do programa e o acesso pago, inclusive em versões modificadas. A mudança preserva os direitos das versões já distribuídas.
 
 ## 2.1.1 · primeira distribuição pública
 Licença MIT para o código próprio, avisos de terceiros nos instaladores, guias de instalação e contribuição, capturas com dados de demonstração e CI separada da publicação. O aplicativo avisa quando ainda não há versão estável. Correções na verificação das dependências e na validação dos pacotes. Sem mudança de esquema ou das regras de preço.

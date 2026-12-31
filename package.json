@@ -4,7 +4,7 @@
     "start": "node src/server.ts",
     "build": "esbuild src/app.tsx --bundle --outfile=public/desktop.js --minify",
     "test": "node tests/unit/test.ts",
-    "e2e": "node tests/e2e/e2e.ts",
+    "e2e": "node tests/e2e/e2e.ts && node tests/e2e/forms.ts",
     "compare": "node scripts/compare.ts",
     "desktop": "bash desktop/package.sh",
     "desktop:test": "node tests/e2e/smoke.ts",
@@ -32,7 +32,7 @@
     "sharp": "^0.35.6"
   },
   "name": "gestao-impressao-3d",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "devDependencies": {
     "@sparticuz/chromium": "^158.0.1",
     "@types/node": "^24.19.5",

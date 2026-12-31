@@ -1,3 +1,23 @@
+import {
+  ProductPricing,
+  Impact,
+} from "./modules/precificacao/ProductPricing.tsx";
+import { currentMargin, percent } from "./domain/product-pricing.ts";
+import { description } from "./domain/catalog.ts";
+import { userFields } from "./modules/auth/credentials.ts";
+import {
+  Field,
+  Button,
+  Upload,
+  Modal,
+  RequiredNote,
+  validateFields,
+} from "./components/Forms.tsx";
+import { DataTable } from "./components/DataTable.tsx";
+import { Spools, SpoolFields } from "./modules/filamentos/Spools.tsx";
+import { Order, prepare, transition } from "./modules/filamentos/Order.tsx";
+import { Composition } from "./modules/filamentos/Composition.tsx";
+import { estimate, gram } from "./domain/filaments.ts";
 import { file, saveFile } from "./utils/files.ts";
 import { title, label } from "./utils/labels.ts";
 import { Access } from "./modules/auth/Access.tsx";
@@ -45,7 +65,6 @@ import {
   Plus,
   X,
   LogOut,
-  Search,
   ChevronRight,
   Factory,
   Store,
@@ -56,7 +75,7 @@ import {
   schemas,
   details,
   available,
-  simulate,
+  finished,
   today,
   sum,
 } from "./domain/model.ts";
@@ -147,13 +166,109 @@ function blank(schema: any) {
     ]),
   );
 }
-function Fields({ schema, x, set, locked = [], canal }: any) {
+function Fields({ schema, x, set, locked = [], canal, only }: any) {
+  if (schema === schemas.Produtos && !only) {
+    const groups = [
+      [
+        "Identificação do produto",
+        [
+          "Nome",
+          "SKU",
+          "Categoria",
+          "Modelo",
+          "Subcategoria",
+          "Estado",
+          "Variação",
+          "Descrição",
+        ],
+      ],
+      ["Preços e custos", ["Embalagem", "Acessórios", "Horas"]],
+      ["Características e licença", ["Dimensões", "Licença"]],
+      ["Fotografias e preços por canal", ["Fotos", "Preços"]],
+    ] as const;
+    return (
+      <>
+        {groups.map(([heading, keys]) => (
+          <fieldset className="fieldGroup" key={heading}>
+            <legend>{heading}</legend>
+            {heading === "Preços e custos" && (
+              <ProductPricing d={d} x={x} set={set} />
+            )}
+            <Fields
+              schema={schema}
+              only={keys}
+              x={x}
+              set={set}
+              locked={locked}
+            />
+          </fieldset>
+        ))}
+      </>
+    );
+  }
   return (
     <div className="grid">
-      {Object.entries<any>(schema).map(([k, t]) => {
+      {(only
+        ? only.map((k) => [k, schema[k]])
+        : Object.entries<any>(schema)
+      ).map(([k, t]) => {
+        if (
+          schema === schemas.Filamentos &&
+          ["Hexadecimal", "Secundária", "Efeito", "Material"].includes(k)
+        )
+          return null;
+        if (
+          t === "materials" ||
+          (x._prepare && !["Impressora", "Quantidade"].includes(k))
+        )
+          return null;
         let v = x[k],
           change = (value: any) => {
             let next = { ...x, [k]: value };
+            if (schema === schemas.Produção) {
+              if (k === "Estado")
+                return set(
+                  transition(
+                    {
+                      ...x,
+                      original: d.Produção.find((o) => o.id === x.id)
+                        ?.Materiais,
+                    },
+                    value,
+                  ),
+                );
+              if (k === "Produto" || k === "Quantidade") {
+                const p = d.Produtos.find((a) => a.id == next.Produto);
+                if (
+                  k === "Quantidade" &&
+                  +value > 0 &&
+                  x.Quantidade > 0 &&
+                  x.Materiais.some((m) => m.Carretel)
+                ) {
+                  const ratio = +value / +x.Quantidade;
+                  next.Materiais = x.Materiais.map((m) => ({
+                    ...m,
+                    Previsto: gram(m.Previsto * ratio),
+                    PerdaPrevista: gram((m.PerdaPrevista || 0) * ratio),
+                  }));
+                } else next.Materiais = prepare(d, p, +next.Quantidade);
+                next.Estimativa = +(p?.Horas || 0) * next.Quantidade;
+                if (finished.includes(x.Estado))
+                  return set(transition(next, x.Estado));
+              }
+            }
+            if (
+              schema === schemas.Filamentos &&
+              k === "Original" &&
+              (!+x.Restante || +x.Restante === +x.Original)
+            )
+              next.Restante = value;
+            if (
+              schema === schemas.Filamentos &&
+              k === "Restante" &&
+              +value < +x.Original
+            )
+              next.Situação = "Aberto";
             if (t === "!Produtos") {
               let a = d.Produtos.find((a: any) => a.id == value);
               if (a && schema === details.lines)
@@ -180,7 +295,7 @@ function Fields({ schema, x, set, locked = [], canal }: any) {
           );
           return (
             <div className="licenseField" key={k}>
-              <label>
+              <Field>
                 Licença comercial
                 <select
                   aria-label="Licença comercial"
@@ -201,7 +316,7 @@ function Fields({ schema, x, set, locked = [], canal }: any) {
                     </option>
                   ))}
                 </select>
-              </label>
+              </Field>
               {!licenses.length && <small>Nenhuma licença cadastrada.</small>}
               <button
                 type="button"
@@ -257,19 +372,23 @@ function Fields({ schema, x, set, locked = [], canal }: any) {
           disabled: locked.includes(k),
           value: v ?? "",
           required:
+            Array.isArray(t) ||
             t.startsWith?.("!") ||
             ["item", "password", "n", "g", "$", "#"].includes(t) ||
             ["Data", "Aquisição"].includes(k),
           onChange: (e: any) => change(e.target.value),
         };
         return (
-          <label key={k}>
+          <Field key={k}>
             {schema === schemas.Licenças && k === "Original"
               ? "Link original"
               : label(k).replace("R$", currencySymbol())}{" "}
             {t === "g" ? "(g)" : t === "$" ? "(" + currencySymbol() + ")" : ""}
             {choices ? (
-              <select {...props}>
+              <select
+                aria-label={k === "Estado" ? "Estado" : undefined}
+                {...props}
+              >
                 {!Array.isArray(t) && <option value="">Selecione</option>}
                 {choices.map((a: any) => (
                   <option key={a.id || a} value={a.id || a}>
@@ -279,8 +398,7 @@ function Fields({ schema, x, set, locked = [], canal }: any) {
               </select>
             ) : t === "image" ? (
               <>
-                <input
-                  type="file"
+                <Upload
                   accept="image/png,image/jpeg,image/webp"
                   multiple={k !== "Capa"}
                   onChange={async (e) =>
@@ -313,16 +431,35 @@ function Fields({ schema, x, set, locked = [], canal }: any) {
                 {...props}
                 type="number"
                 min="0"
+                max={
+                  !Object.values(schemas).includes(schema)
+                    ? undefined
+                    : 10000000
+                }
                 step={t === "#" ? 1 : t === "$" ? 0.01 : 0.001}
               />
             ) : (
               <input
                 {...props}
-                type={t || "text"}
+                type={t === "!" ? "text" : t || "text"}
+                name={schema === schemas.Usuários ? k : undefined}
+                maxLength={2000}
+                pattern={
+                  t === "!"
+                    ? ".*\\S.*"
+                    : t === "url"
+                      ? "https?://.*"
+                      : undefined
+                }
+                {...(t === "password"
+                  ? userFields.Senha
+                  : schema === schemas.Usuários
+                    ? userFields[k]
+                    : {})}
                 list={k === "Tipo" ? "tipos" : undefined}
               />
             )}
-          </label>
+          </Field>
         );
       })}
     </div>
@@ -364,6 +501,8 @@ function fmt(k: string, v: any) {
     typeof v === "number" &&
     [
       "Valor",
+      "PrevistoMaterial",
+      "CustoMaterial",
       "Custo",
       "Preço",
       "Bruto",
@@ -383,168 +522,8 @@ function fmt(k: string, v: any) {
     ? v.split("-").reverse().join("/")
     : String(v);
 }
-function Table({ rows, open, cols, name }: any) {
-  let [q, Q] = state(""),
-    [sort, S] = state(""),
-    [dir, D] = state(1),
-    [page, P] = state(0);
-  let keys =
-    cols ||
-    Object.keys(rows[0] || {}).filter(
-      (k) => !["Fotos", "Comprovantes", "Preços", "Observações"].includes(k),
-    );
-  let list = rows.filter((x: any) =>
-    keys.some((k: string) =>
-      fmt(k, x[k]).toLowerCase().includes(q.toLowerCase()),
-    ),
-  );
-  if (sort)
-    list.sort(
-      (a: any, b: any) =>
-        dir *
-        (typeof a[sort] === "number" && !refs[sort]
-          ? a[sort] - b[sort]
-          : fmt(sort, a[sort]).localeCompare(fmt(sort, b[sort]), "pt-BR", {
-              numeric: true,
-            })),
-    );
-  let p = Math.min(page, Math.max(0, Math.ceil(list.length / 12) - 1));
-  async function download(excel: boolean) {
-    let data = [
-      keys,
-      ...list.map((x: any) =>
-        keys.map((k: string) =>
-          typeof x[k] === "number" && !refs[k] ? x[k] : fmt(k, x[k]),
-        ),
-      ),
-    ];
-    if (excel) {
-      let X = (await import("exceljs")).default,
-        w = new X.Workbook(),
-        s = w.addWorksheet("Relatório");
-      s.addRows(data);
-      s.columns.forEach((c) => (c.width = 24));
-      s.getRow(1).font = { bold: true };
-      saveFile(await w.xlsx.writeBuffer(), name + ".xlsx");
-    } else
-      saveFile(
-        "\ufeff" +
-          data
-            .map((row) =>
-              row
-                .map(
-                  (v: any) =>
-                    '"' +
-                    String(v)
-                      .replace(/^[=+@\-\t\r]/, "'$&")
-                      .replaceAll('"', '""') +
-                    '"',
-                )
-                .join(";"),
-            )
-            .join("\r\n"),
-        name + ".csv",
-      );
-  }
-  return (
-    <article>
-      <div className="bar tools">
-        <label className="search">
-          <Search />
-          <input
-            aria-label="Pesquisar"
-            placeholder="Pesquisar..."
-            value={q}
-            onChange={(e) => {
-              Q(e.target.value);
-              P(0);
-            }}
-          />
-        </label>
-        <span>{list.length} registros</span>
-        {name && !!list.length && (
-          <>
-            <button onClick={() => download(false)}>CSV</button>
-            <button onClick={() => download(true)}>Excel</button>
-            <button onClick={() => print()}>PDF</button>
-          </>
-        )}
-      </div>
-      {!list.length ? (
-        <Empty
-          text={
-            q
-              ? "Nenhum resultado"
-              : "Nenhum registro em " + (name || "exibição")
-          }
-        />
-      ) : (
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                {keys.map((k: string) => (
-                  <th key={k}>
-                    <button
-                      onClick={() => {
-                        S(k);
-                        D(sort === k ? -dir : 1);
-                      }}
-                    >
-                      {label(k)} {sort === k ? (dir > 0 ? "↑" : "↓") : ""}
-                    </button>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((x: any, i: number) => (
-                <tr
-                  key={i}
-                  className={Math.floor(i / 12) === p ? "" : "hidden"}
-                  onClick={() => open?.(x)}
-                >
-                  {keys.map((k: string, j: number) => (
-                    <td key={k}>
-                      {!j && x.Fotos?.[0] && <img src={x.Fotos[0]} alt="" />}
-                      {!j && open ? (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            open(x);
-                          }}
-                        >
-                          {fmt(k, x[k])}
-                        </button>
-                      ) : k === "Estado" ? (
-                        <mark>{x[k]}</mark>
-                      ) : (
-                        fmt(k, x[k])
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {list.length > 12 && (
-        <footer>
-          <button disabled={!p} onClick={() => P(p - 1)}>
-            Anterior
-          </button>
-          {p + 1} / {Math.ceil(list.length / 12)}
-          <button
-            disabled={(p + 1) * 12 >= list.length}
-            onClick={() => P(p + 1)}
-          >
-            Próxima
-          </button>
-        </footer>
-      )}
-    </article>
-  );
+function Table(props: any) {
+  return <DataTable {...props} fmt={fmt} refs={refs} />;
 }
 function Pricing({ save }: any) {
   let [p, P] = state<any>(d.Regras[0].p),
@@ -558,6 +537,36 @@ function Pricing({ save }: any) {
     <div className="split">
       <article>
         <h2>Simulador de preços</h2>
+        <RequiredNote />
+        <Field>
+          Carregar composição
+          <select
+            value=""
+            onChange={(e) => {
+              const product = d.Produtos.find((a) => a.id == e.target.value);
+              if (!product) return;
+              const value = estimate(d.Filamentos, product.Composição);
+              P({
+                ...p,
+                peso: product.Peso,
+                perda: product.Perda,
+                kg: (value * 1000) / (product.Peso + product.Perda),
+                horas: product.Horas,
+              });
+            }}
+          >
+            <option value="">Usar média ponderada por kg</option>
+            {d.Produtos.filter((p) => p.Composição?.length).map((a) => (
+              <option
+                key={a.id}
+                value={a.id}
+                disabled={estimate(d.Filamentos, a.Composição) == null}
+              >
+                {a.Nome} · {a.SKU}
+              </option>
+            ))}
+          </select>
+        </Field>
         <p>
           Confira os parâmetros do simulador antes de publicar. Use zero para
           desativar um custo.
@@ -595,21 +604,21 @@ function Pricing({ save }: any) {
             </button>
           ))}
           {Object.keys(formulas).map((k) => (
-            <label key={k}>
+            <Field key={k}>
               {k}
               <input
+                required
                 value={f[k]}
                 disabled={u.Perfil !== "Admin"}
                 onChange={(e) => F({ ...f, [k]: e.target.value })}
               />
-            </label>
+            </Field>
           ))}
           {u.Perfil === "Admin" && (
             <>
-              <label>
+              <Field>
                 Importar parâmetros do modelo original
-                <input
-                  type="file"
+                <Upload
                   accept=".xlsx"
                   onChange={async (e) => {
                     try {
@@ -625,11 +634,14 @@ function Pricing({ save }: any) {
                     }
                   }}
                 />
-              </label>
+              </Field>
               <button
                 disabled={!out}
                 className="primary"
-                onClick={() => save({ p, f }, "Regras")}
+                onClick={(e) => {
+                  if (validateFields(e.currentTarget.closest("article")))
+                    save({ p, f }, "Regras");
+                }}
               >
                 Publicar nova versão
               </button>
@@ -859,6 +871,8 @@ const columns: any = {
     "Quantidade",
     "Estado",
     "Impressora",
+    "PrevistoMaterial",
+    "CustoMaterial",
     "Custo",
     "Início",
   ],
@@ -898,11 +912,17 @@ function App({ theme, published, update, dark, toggle }: any) {
     k === "Coleções"
       ? d.Coleções.find((c) => hash === "#colecoes/" + c.id)
       : undefined;
-  const formKind = x?._produto
-    ? "Licenças"
-    : k === "Coleções" && x?.SKU !== undefined
-      ? "Produtos"
-      : k;
+  const formKind = x?._type
+    ? "Tipos"
+    : x?._prepare
+      ? "Produção"
+      : x?._line != null
+        ? "Filamentos"
+        : x?._produto
+          ? "Licenças"
+          : k === "Coleções" && x?.SKU !== undefined
+            ? "Produtos"
+            : k;
   React.useEffect(() => {
     function route() {
       H(location.hash);
@@ -928,9 +948,7 @@ function App({ theme, published, update, dark, toggle }: any) {
         ? {
             ...a,
             Disponível: available(a),
-            Margem: a.Preço
-              ? ((1 - a.Custo / a.Preço) * 100).toFixed(1) + "%"
-              : "—",
+            Margem: percent(currentMargin(d, a)),
           }
         : k === "Impressoras"
           ? {
@@ -966,14 +984,37 @@ function App({ theme, published, update, dark, toggle }: any) {
     X(
       s === "Coleções"
         ? { ...blank(schemas[s]), Produtos: [] }
-        : blank(schemas[s]),
+        : s === "Produtos"
+          ? {
+              ...blank(schemas[s]),
+              Embalagem: +d.Regras[0].p.embalagem,
+              Acessórios: +d.Regras[0].p.acessorios,
+            }
+          : blank(schemas[s]),
     );
   }
   async function save(row: any, kind = formKind, action?: string) {
     B(true);
     E("");
     try {
-      const { upload, removeFile, _produto, ...fields } = row;
+      const { upload, removeFile, _produto, _line, ...fields } = row;
+      if (kind === "Produção") {
+        if (!row.Materiais.length)
+          throw Error("Confirme a composição antes de imprimir");
+        fields.Materiais = row.Materiais.reduce((arr, m) => {
+          const a = arr.find((l) => l.Carretel == m.Carretel);
+          if (a) {
+            for (const key of [
+              "Previsto",
+              "PerdaPrevista",
+              "Consumo",
+              "Desperdício",
+            ])
+              a[key] = gram(+a[key] + +m[key]);
+          } else arr.push({ ...m });
+          return arr;
+        }, []);
+      }
       await api(
         "save",
         {
@@ -987,18 +1028,48 @@ function App({ theme, published, update, dark, toggle }: any) {
         },
         kind === "Produtos" && !action ? upload : undefined,
       );
-      X(_produto ? { ..._produto, Licença: d.Licenças[0].id } : null);
+      if (_line != null) {
+        const selected = description(d.Filamentos[0]);
+        const parts =
+          _line === -1
+            ? [{ ...selected, Peso: "", Perda: 0 }]
+            : _produto.Composição.map((l, i) =>
+                i === _line ? { ...l, ...selected } : l,
+              );
+        X({ ..._produto, Composição: parts });
+      } else X(_produto ? { ..._produto, Licença: d.Licenças[0].id } : null);
       if (kind === "Coleções" && (action === "delete" || !row.id))
         go("Coleções");
+      if (row._prepare) go("Produção");
       A("Registro salvo");
       V(version + 1);
       setTimeout(() => A(""), 3000);
+      if (row._prepare) {
+        try {
+          await api("imprimir", {
+            id: row.Produto,
+            revision,
+            ordem: d.Produção[0].id,
+          });
+          A("Abertura solicitada. Confira a impressão no Bambu Studio.");
+        } catch (e) {
+          E(
+            "Ordem reservada. " +
+              e.message +
+              " Reabra pela ordem ou cancele para liberar o saldo.",
+          );
+        }
+      }
     } catch (e) {
       E(e.message);
     } finally {
       B(false);
     }
   }
+  const closed =
+    formKind === "Produção" &&
+    x?.id &&
+    finished.includes(d.Produção.find((o) => o.id === x.id)?.Estado);
   let related: any = x?.id
     ? (
         {
@@ -1012,15 +1083,17 @@ function App({ theme, published, update, dark, toggle }: any) {
       )[formKind]
     : null;
   let locked = x?.id
-    ? k === "Vendas"
-      ? Object.keys(schema).filter(
-          (t) => !["Estado", "Financeiro", "Entrega", "Prazo"].includes(t),
-        )
-      : k === "Filamentos"
-        ? ["Restante", "Original", "Valor"]
-        : k === "Financeiro"
-          ? ["Descrição", "Tipo", "Valor", "Data", "Grupo", "Referência"]
-          : []
+    ? formKind === "Produção"
+      ? ["Produto", "Impressora", "Quantidade"]
+      : k === "Vendas"
+        ? Object.keys(schema).filter(
+            (t) => !["Estado", "Financeiro", "Entrega", "Prazo"].includes(t),
+          )
+        : k === "Filamentos"
+          ? ["Restante", "Original"]
+          : k === "Financeiro"
+            ? ["Descrição", "Tipo", "Valor", "Data", "Grupo", "Referência"]
+            : []
     : [];
   return (
     <div className="workspace">
@@ -1184,7 +1257,22 @@ function App({ theme, published, update, dark, toggle }: any) {
             <>
               {k === "Financeiro" && <Cards values={r.metrics} />}
               {k === "Filamentos" && (
-                <Table name="Saldos" rows={r.tables.Filamentos} />
+                <>
+                  <Spools d={d} open={X} edit={edit} />
+                  <details>
+                    <summary>Consultar e exportar carretéis</summary>
+                    <Table
+                      name="Filamentos"
+                      cols={columns.Filamentos}
+                      rows={rows}
+                      open={X}
+                    />
+                  </details>
+                  <details>
+                    <summary>Totais por marca e cor</summary>
+                    <Table name="Saldos" rows={r.tables.Filamentos} />
+                  </details>
+                </>
               )}
               {k === "Alertas" && (
                 <article>
@@ -1195,159 +1283,45 @@ function App({ theme, published, update, dark, toggle }: any) {
                   {!notes.length && <p>Nenhuma pendência</p>}
                 </article>
               )}
-              <Table
-                key={k}
-                rows={rows}
-                name={k}
-                cols={columns[k]}
-                open={
-                  schema && !["Estoque", "Usuários"].includes(k)
-                    ? (a: any) => {
-                        E("");
-                        X(a);
-                      }
-                    : null
-                }
-              />
+              {k !== "Filamentos" && (
+                <Table
+                  key={k}
+                  rows={rows}
+                  name={k}
+                  cols={columns[k]}
+                  open={
+                    schema && !["Estoque", "Usuários"].includes(k)
+                      ? (a: any) => {
+                          E("");
+                          X(a);
+                        }
+                      : null
+                  }
+                />
+              )}
             </>
           )}
         </section>
       </main>
       {x && (
-        <div
-          className="overlay"
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              X(x._produto ?? null);
-              E("");
-            }
+        <Modal
+          key={formKind}
+          title={x._prepare ? "Preparar impressão" : formKind}
+          id={x.id}
+          close={() => {
+            X(x._produto ?? null);
+            E("");
           }}
-        >
-          <form
-            role="dialog"
-            aria-label={formKind}
-            onSubmit={(e) => {
-              e.preventDefault();
-              save(x);
-            }}
-          >
-            <div className="bar">
-              <h2>
-                {formKind} {x.id ? "#" + x.id : ""}
-              </h2>
-              <button
-                aria-label="Fechar"
-                type="button"
-                onClick={() => {
-                  X(x._produto ?? null);
-                  E("");
-                }}
-              >
-                <XIcon />
-              </button>
-            </div>
-            <p>
-              {
-                (
-                  {
-                    Produção:
-                      "Consumo e desperdício são acumulados e separados. Outros custos excluem filamento. A conclusão é definitiva.",
-                    Vendas:
-                      "Frete pago pela loja. O percentual progressivo soma-se ao desconto fixo. Reservas separam peças sem faturar. Confira o custo cadastrado.",
-                    Estoque:
-                      "Unidades inteiras para produtos e gramas para carretéis. Libere reservas manuais aqui.",
-                    Filamentos:
-                      "Um cadastro por carretel. Informe o valor do rolo inteiro.",
-                    Produtos:
-                      "Registre o saldo inicial em Estoque. Custo unitário manual, incluindo embalagem e acessórios.",
-                    Alertas:
-                      "Limite em dias para datas e em % para margem. Mínimos físicos ficam nos cadastros.",
-                    Financeiro:
-                      "Lance compras e investimentos manualmente. Vendas, manutenção e falhas já entram no resumo.",
-                  } as any
-                )[formKind]
-              }
-            </p>
-            <fieldset disabled={!edit}>
-              <Fields
-                schema={schemas[formKind]}
-                x={x}
-                set={X}
-                locked={locked}
-              />
-              {formKind === "Coleções" && (
-                <Picker products={d.Produtos} x={x} set={X} />
-              )}
-            </fieldset>
-            {formKind === "Produtos" && (
-              <PrintField
-                product={x}
-                set={X}
-                edit={edit}
-                open={() => api("imprimir", { id: x.id, revision })}
-              />
-            )}
-            <datalist id="tipos">
-              {[
-                "Vitalícia",
-                "Mensal",
-                "Anual",
-                "Creative Commons",
-                "Domínio público",
-                "Autorização personalizada",
-                "Uso exclusivamente pessoal",
-              ].map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </datalist>
-            {formKind === "Produtos" &&
-              x.id &&
-              d.Coleções.some((c) => c.Produtos.includes(x.id)) && (
-                <section>
-                  <h3>Coleções deste produto</h3>
-                  {d.Coleções.filter((c) => c.Produtos.includes(x.id)).map(
-                    (c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => {
-                          X(null);
-                          location.hash = "colecoes/" + c.id;
-                        }}
-                      >
-                        {c.Nome} · {c.Estado}
-                      </button>
-                    ),
-                  )}
-                </section>
-              )}
-            {related && (
-              <details>
-                <summary>{related[0]} relacionados</summary>
-                {d[related[0]]
-                  .filter((a) => a[related[1]] === x.id)
-                  .map((a) => (
-                    <p key={a.id}>
-                      #{a.id} · {fmt("", a.Data || a.Aquisição || a.Início)} ·{" "}
-                      {a.Motivo || a.Estado || a.Código} ·{" "}
-                      {a.Itens?.map((m) => m.Quantidade + " × " + m.SKU).join(
-                        ", ",
-                      ) ||
-                        a.Nome ||
-                        a.Material ||
-                        a.Quantidade}{" "}
-                      ·{" "}
-                      {money(a.Cobrança ?? a.Preço ?? a.Valor ?? a.Custo ?? 0)}
-                    </p>
-                  ))}
-              </details>
-            )}
-            {k === "Produção" && <p>{simulate(d, x)}</p>}
-            {error && <p role="alert">{error}</p>}
-            <footer>
+          error={error}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (edit && !closed && !busy) save(x);
+          }}
+          actions={
+            <>
               {formKind === "Coleções" && x.id && edit && (
                 <>
-                  <button
+                  <Button
                     type="button"
                     onClick={() =>
                       X({
@@ -1359,8 +1333,8 @@ function App({ theme, published, update, dark, toggle }: any) {
                     }
                   >
                     Duplicar
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     disabled={busy}
                     onClick={() =>
@@ -1372,9 +1346,9 @@ function App({ theme, published, update, dark, toggle }: any) {
                     }
                   >
                     {x.Estado === "Arquivada" ? "Reativar" : "Arquivar"}
-                  </button>
+                  </Button>
                   {admin && (
-                    <button
+                    <Button
                       type="button"
                       disabled={busy}
                       onClick={() =>
@@ -1384,28 +1358,28 @@ function App({ theme, published, update, dark, toggle }: any) {
                       }
                     >
                       Excluir
-                    </button>
+                    </Button>
                   )}
                 </>
               )}
               {formKind === "Produtos" && x.id && edit && (
                 <>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => X({ ...x, id: undefined, SKU: "" })}
                   >
                     Duplicar
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     onClick={() =>
                       X({ ...x, id: undefined, SKU: "", Variação: x.id })
                     }
                   >
                     Criar variação
-                  </button>
+                  </Button>
                   {admin && (
-                    <button
+                    <Button
                       type="button"
                       onClick={() =>
                         confirm("Excluir produto?") &&
@@ -1413,23 +1387,188 @@ function App({ theme, published, update, dark, toggle }: any) {
                       }
                     >
                       Excluir
-                    </button>
+                    </Button>
                   )}
                 </>
               )}
-              {edit && (
-                <button className="primary" disabled={busy}>
-                  Salvar
-                </button>
+              {edit && !closed && (
+                <Button type="submit" className="primary" disabled={busy}>
+                  {x._prepare
+                    ? "Reservar e abrir no Bambu Studio"
+                    : formKind === "Produção" && finished.includes(x.Estado)
+                      ? "Confirmar encerramento"
+                      : "Salvar"}
+                </Button>
               )}
-            </footer>
-          </form>
-        </div>
+            </>
+          }
+        >
+          {" "}
+          <p>
+            {
+              (
+                {
+                  Produção:
+                    "Consumo e desperdício são acumulados e separados. Outros custos excluem filamento. A conclusão é definitiva.",
+                  Vendas:
+                    "Frete pago pela loja. O percentual progressivo soma-se ao desconto fixo. Reservas separam peças sem faturar. Confira o custo cadastrado.",
+                  Estoque:
+                    "Unidades inteiras para produtos e gramas para carretéis. Libere reservas manuais aqui.",
+                  Filamentos:
+                    "Informe o peso líquido e o valor de aquisição por carretel.",
+                  Produtos:
+                    "Registre o saldo inicial em Estoque. Simule os valores e salve para confirmar.",
+                  Alertas:
+                    "Limite em dias para datas e em % para margem. Perda excessiva e divergência usam gramas por ordem. Mínimos físicos ficam nos cadastros.",
+                  Financeiro:
+                    "Lance compras e investimentos manualmente. Vendas, manutenção e falhas já entram no resumo.",
+                } as any
+              )[formKind]
+            }
+          </p>
+          {x._prepare && !d.Impressoras.length && (
+            <p role="alert">
+              Cadastre uma impressora no menu Impressoras para continuar.
+            </p>
+          )}
+          <fieldset disabled={!edit || !!closed}>
+            <Fields schema={schemas[formKind]} x={x} set={X} locked={locked} />
+            {formKind === "Filamentos" && (
+              <>
+                <SpoolFields d={d} x={x} set={X} />
+                <Impact d={d} x={x} set={X} />
+              </>
+            )}
+            {formKind === "Produtos" && (
+              <Composition
+                d={d}
+                x={x}
+                set={X}
+                create={(product, index) => {
+                  E("");
+                  X({
+                    ...blank(schemas.Filamentos),
+                    _produto: product,
+                    _line: index,
+                  });
+                }}
+              />
+            )}
+            {formKind === "Produção" && <Order d={d} x={x} set={X} />}
+            {formKind === "Coleções" && (
+              <Picker products={d.Produtos} x={x} set={X} />
+            )}
+          </fieldset>
+          {formKind === "Produtos" && (
+            <PrintField
+              product={x}
+              set={X}
+              edit={edit}
+              open={() => {
+                const p = d.Produtos.find((a) => a.id === x.id);
+                if (p.Revisar || !p.Composição?.length)
+                  throw Error(
+                    "Confirme e salve a composição do produto antes de imprimir.",
+                  );
+                if (
+                  JSON.stringify(x.Composição) !== JSON.stringify(p.Composição)
+                )
+                  throw Error("Salve a composição antes de imprimir.");
+                X({
+                  ...blank(schemas.Produção),
+                  _prepare: true,
+                  Produto: p.id,
+                  Impressora: d.Impressoras[0]?.id || "",
+                  Materiais: prepare(d, p, 1),
+                  Estimativa: p.Horas,
+                });
+              }}
+            />
+          )}
+          <datalist id="tipos">
+            {[
+              "Vitalícia",
+              "Mensal",
+              "Anual",
+              "Creative Commons",
+              "Domínio público",
+              "Autorização personalizada",
+              "Uso exclusivamente pessoal",
+            ].map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </datalist>
+          {formKind === "Produtos" &&
+            x.id &&
+            d.Coleções.some((c) => c.Produtos.includes(x.id)) && (
+              <section>
+                <h3>Coleções deste produto</h3>
+                {d.Coleções.filter((c) => c.Produtos.includes(x.id)).map(
+                  (c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        X(null);
+                        location.hash = "colecoes/" + c.id;
+                      }}
+                    >
+                      {c.Nome} · {c.Estado}
+                    </button>
+                  ),
+                )}
+              </section>
+            )}
+          {related && (
+            <details>
+              <summary>{related[0]} relacionados</summary>
+              {d[related[0]]
+                .filter((a) => a[related[1]] === x.id)
+                .map((a) => (
+                  <p key={a.id}>
+                    #{a.id} · {fmt("", a.Data || a.Aquisição || a.Início)} ·{" "}
+                    {a.Motivo || a.Estado || a.Código} ·{" "}
+                    {a.Itens?.map((m) => m.Quantidade + " × " + m.SKU).join(
+                      ", ",
+                    ) ||
+                      a.Nome ||
+                      a.Material ||
+                      a.Quantidade}{" "}
+                    · {money(a.Cobrança ?? a.Preço ?? a.Valor ?? a.Custo ?? 0)}
+                  </p>
+                ))}
+            </details>
+          )}
+          {formKind === "Produção" &&
+            x.id &&
+            !closed &&
+            edit &&
+            d.Produtos.find((p) => p.id == x.Produto)?.Arquivo && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await api("imprimir", {
+                      id: x.Produto,
+                      revision,
+                      ordem: x.id,
+                    });
+                    X(null);
+                    A("Abertura solicitada.");
+                  } catch (e) {
+                    E(e.message);
+                  }
+                }}
+              >
+                Reabrir no Bambu Studio
+              </button>
+            )}
+        </Modal>
       )}
     </div>
   );
 }
-const XIcon = X;
+
 document.title = program.name;
 const root = createRoot(document.getElementById("root")!);
 api("state")

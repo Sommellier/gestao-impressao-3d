@@ -52,6 +52,8 @@ for (const f of [
   "database/migrations/001.sql",
   "database/migrations/002.sql",
   "database/migrations/003.sql",
+  "database/migrations/004.sql",
+  "database/migrations/005.sql",
   "release.pub",
   "public/style.css",
   "public/index.html",

@@ -1142,3 +1142,491 @@ input::placeholder {
     padding: 12px;
   }
 }
+.spools {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 14px;
+}
+.spool {
+  height: auto;
+  width: 100%;
+  max-width: 190px;
+  display: block;
+  margin: auto;
+}
+button.reel {
+  font-weight: 400;
+  display: grid;
+  text-align: left;
+  gap: 8px;
+  padding: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  justify-content: stretch;
+  white-space: normal;
+}
+.reel progress {
+  accent-color: #168953;
+  width: 100%;
+  height: 11px;
+}
+.reel strong {
+  font-size: 16px;
+}
+.filamentLine {
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 12px;
+  margin: 12px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.filamentLine .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+}
+.filamentLine input,
+.filamentLine select,
+.spools > * {
+  min-width: 0;
+}
+.filamentLine input[type="checkbox"] {
+  width: auto;
+}
+.filamentLine img {
+  max-width: 88px;
+  border-radius: 8px;
+}
+.filamentLine [role="alert"] {
+  border-left: 4px solid #dc3737;
+  padding: 10px;
+}
+.reel b {
+  font-size: 16px;
+}
+.reel small {
+  font-size: 13px;
+}
+.reel span {
+  font-size: 13px;
+}
+.reel:hover {
+  border-color: var(--accent);
+}
+.reel progress {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  background: var(--line);
+  height: 8px;
+}
+.reel progress::-webkit-progress-bar {
+  background: var(--line);
+  border-radius: 8px;
+}
+.reel progress::-webkit-progress-value {
+  background: #15945c;
+  border-radius: 8px;
+}
+.body:has(.spools) details {
+  margin: 16px 0;
+}
+
+/* Formulários compartilhados */
+.grid {
+  align-items: start;
+}
+label {
+  align-content: start;
+}
+.fieldTitle {
+  line-height: 18px;
+}
+.fieldTitle
+  ~ :is(
+    input:not([type="file"], [type="checkbox"], [type="radio"], [type="color"]),
+    select
+  ) {
+  width: 100%;
+  height: 40px;
+  padding-block: 8px;
+}
+.requiredMark::before {
+  content: " *";
+}
+.requiredMark,
+.requiredNote span,
+label small[role="alert"] {
+  color: var(--danger);
+}
+.requiredNote {
+  display: block;
+  margin: 6px 0;
+  font-size: 12px;
+}
+:not(:has(:required)) > .requiredNote {
+  display: none;
+}
+[aria-invalid="true"] {
+  border-color: var(--danger);
+  outline: 1px solid var(--danger);
+}
+.overlay form {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+}
+.overlay form > .bar,
+.overlay form > footer {
+  flex: none;
+}
+.overlay form > .bar {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.overlay h2 {
+  margin: 0;
+}
+.modalBody {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 6px;
+  scroll-padding: 16px;
+}
+.overlay form > footer {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 6px;
+  max-height: 30dvh;
+  overflow: auto;
+}
+.overlay form > p[role="alert"] {
+  max-height: 15dvh;
+  overflow: auto;
+  margin: 4px;
+}
+.fieldGroup {
+  margin: 14px 0;
+}
+.fieldGroup legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+.fieldGroup > .grid {
+  margin-top: 0;
+  gap: 12px 16px;
+}
+.fieldGroup .licenseField {
+  grid-column: span 2;
+}
+@media (min-width: 801px) {
+  .fieldGroup > .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fieldGroup .grid > label:nth-child(8) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 800px) {
+  .fieldGroup .licenseField {
+    grid-column: 1/-1;
+  }
+  .overlay .fieldGroup > .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .overlay {
+    padding: 6px;
+  }
+  .overlay form {
+    padding: 10px;
+    max-height: 97dvh;
+  }
+  .overlay .grid,
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .overlay h2 {
+    font-size: 18px;
+  }
+  .fieldGroup {
+    padding: 10px;
+  }
+}
+/* Fotos e preços por canal */
+.overlay .fieldGroup > .grid:has(> label > input[type="file"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fieldGroup > .grid > label:has(> input[type="file"]) {
+  line-height: 18px;
+}
+.fieldGroup > .grid > label:has(> input[type="file"]) + fieldset {
+  grid-column: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fieldGroup > .grid > label:has(> input[type="file"]) + fieldset > legend {
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 13px;
+  line-height: 18px;
+}
+@media (min-width: 660px) {
+  .overlay .fieldGroup > .grid:has(> label > input[type="file"]) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+/* Listagens */
+.dataTable {
+  min-width: 0;
+  max-width: 100%;
+}
+.dataTable .tools {
+  margin-bottom: 8px;
+}
+.dataTable .tools select {
+  width: auto;
+}
+.dataTable .scroll {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: 10px;
+  max-height: 55dvh;
+  overscroll-behavior-x: contain;
+}
+.dataTable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.dataTable :is(th, td) {
+  padding: 11px 12px;
+}
+.dataTable td {
+  max-width: 24rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 7rem;
+}
+.dataTable td mark {
+  display: inline-block;
+}
+.pagination {
+  margin-top: 12px;
+  font-size: 13px;
+}
+.pagination > span {
+  margin-right: auto;
+}
+.pagination label {
+  display: flex;
+  align-items: center;
+}
+.pagination select {
+  width: auto;
+}
+.pagination .row {
+  justify-content: center;
+}
+@media (max-width: 540px) {
+  .pagination {
+    justify-content: center;
+  }
+  .pagination > span {
+    width: 100%;
+    text-align: center;
+  }
+  .pagination button {
+    padding: 8px;
+  }
+}
+@media print {
+  .dataTable .scroll {
+    max-height: none;
+    overflow: visible;
+    border: 0;
+  }
+  .dataTable th {
+    position: static;
+  }
+  .dataTable :is(th, td) {
+    padding: 3px;
+    min-width: 0;
+  }
+  .dataTable > small,
+  body:has(.printing) .dataTable:not(.printing) {
+    display: none;
+  }
+}
+.secret button {
+  top: 28px;
+  bottom: auto;
+}
+.dataTable td {
+  padding-block: 9px;
+}
+.dataTable td mark {
+  padding-block: 4px;
+}
+.pickRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.pickLabel {
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 7px;
+}
+.pickChoice {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  padding: 6px 10px;
+}
+.pickChoice .spool {
+  width: 44px;
+  height: auto;
+  margin: 0;
+  flex: none;
+}
+.pickChoice span {
+  flex: 1;
+  min-width: 0;
+}
+.pickChoice small {
+  display: block;
+  font-weight: 400;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.pickList {
+  display: grid;
+  gap: 5px;
+  max-height: 216px;
+  overflow: auto;
+  padding: 5px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+.pickList input {
+  position: sticky;
+  top: 0;
+}
+.partWeights {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  font-size: 13px;
+  margin-top: 10px;
+}
+.partWeights b {
+  display: block;
+  margin-top: 10px;
+  font-size: 15px;
+}
+.partWeights.totals {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+.composition .filamentLine > .bar button {
+  padding: 5px;
+}
+@media (max-width: 680px) {
+  .pickRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .partWeights,
+  .partWeights.totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.productPricing {
+  margin-bottom: 14px;
+}
+.productPricing > .grid {
+  margin: 0 0 12px;
+  gap: 12px 16px;
+}
+.productPricing input[readonly] {
+  background: var(--bg);
+  font-weight: 700;
+  border-style: dashed;
+}
+.costMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.costMetrics > div {
+  padding: 10px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+.costMetrics b {
+  display: block;
+  font-size: 17px;
+  margin-top: 5px;
+}
+.costMetrics .loss b {
+  color: var(--danger);
+}
+.costMetrics .gain b {
+  color: var(--success);
+}
+.productPricing details {
+  margin: 10px 0;
+}
+.productPricing summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+}
+.productPricing .row button {
+  font-size: 12px;
+  padding: 8px;
+}
+.priceNotice {
+  border-left: 3px solid var(--accent);
+  padding: 6px 9px;
+  font-size: 13px;
+}
+.priceImpact .scroll {
+  max-height: 38dvh;
+  margin: 10px 0;
+}
+.priceImpact label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.priceImpact input[type="checkbox"] {
+  width: auto;
+}
+.priceImpact th {
+  position: sticky;
+  top: 0;
+}
+@media (max-width: 640px) {
+  .costMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .productPricing > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

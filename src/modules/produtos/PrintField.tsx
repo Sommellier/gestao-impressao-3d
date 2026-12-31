@@ -1,3 +1,4 @@
+import { Field, Upload } from "../../components/Forms.tsx";
 import { useState } from "react";
 import { Download, Printer } from "lucide-react";
 
@@ -12,9 +13,6 @@ export function PrintField({ product, set, edit, open }: any) {
     M("");
     try {
       await open();
-      M(
-        "Abertura solicitada. Confira o modelo e a impressora no Bambu Studio antes de imprimir.",
-      );
     } catch (e) {
       M(e.message);
     } finally {
@@ -23,10 +21,9 @@ export function PrintField({ product, set, edit, open }: any) {
   }
   return (
     <section className="printField">
-      <label>
+      <Field>
         Arquivo para impressão
-        <input
-          type="file"
+        <Upload
           disabled={!edit}
           accept=".stl,.3mf"
           onChange={(e) => {
@@ -45,7 +42,7 @@ export function PrintField({ product, set, edit, open }: any) {
             set({ ...product, upload: f, removeFile: false });
           }}
         />
-      </label>
+      </Field>
       <p>
         {pending
           ? pending.name + " • Salve o produto para usar o novo arquivo."

@@ -1,3 +1,5 @@
+import { refresh, savePricing } from "./product-pricing.ts";
+import { catalog, registerReel } from "./catalog.ts";
 import {
   schemas,
   details,
@@ -13,6 +15,15 @@ import {
   defaults,
   formulas,
 } from "../modules/precificacao/price.ts";
+import {
+  plan,
+  composition,
+  types,
+  norm,
+  effects,
+  gram,
+  pending,
+} from "./filaments.ts";
 export function apply(
   d: any,
   { kind: k, row: input, id, action }: any,
@@ -28,7 +39,7 @@ export function apply(
       else if (Object.hasOwn(details, type)) {
         ensure(
           Array.isArray(v) &&
-            v.length <= 100 &&
+            (type === "materials" || v.length <= 100) &&
             (type === "prices" || v.length > 0),
           key,
         );
@@ -86,6 +97,7 @@ export function apply(
     }
     return r;
   }
+  d.Tipos ??= [];
   let old = id ? find(k, id) : null;
   ensure(!id || old, "Registro ausente");
   let ref = id || seq(),
@@ -122,9 +134,11 @@ export function apply(
       p: Object.fromEntries(Object.keys(defaults).map((a) => [a, p[a]])),
       f: Object.fromEntries(Object.keys(formulas).map((a) => [a, f[a]])),
     });
+    refresh(d);
     return;
   }
   if (action === "delete") {
+    ensure(k !== "Filamentos", "Filamento com histórico. Inative o cadastro.");
     if (k === "Coleções") {
       ensure(old, "Coleção inexistente");
       d.Coleções = d.Coleções.filter((c) => c !== old);
@@ -163,6 +177,17 @@ export function apply(
     x.Produtos = [...ids];
     x.Criação = old?.Criação ?? audit.Hora;
     x.Atualização = audit.Hora;
+  }
+  const averageBefore =
+    k === "Produção" || k === "Estoque" ? catalog(d.Filamentos) : [];
+  function refreshWeightedCosts() {
+    if (!averageBefore.length) return;
+    const after = catalog(d.Filamentos);
+    for (const t of averageBefore) {
+      const updated = after.find((n) => n.Filamento === t.Filamento);
+      if (updated && Math.abs(t.kg - updated.kg) > 1e-8)
+        refresh(d, t.Filamento);
+    }
   }
   function move(i: number, q: number, reason: string, reserve = 0) {
     let a = find("Filamentos", i),
@@ -225,6 +250,8 @@ export function apply(
       !x.Variação || !find(k, x.Variação).Variação,
       "Escolha o produto base",
     );
+    composition(x, input.Composição, clean, d.Filamentos, old);
+    savePricing(d, x, input, old);
     x.Total = old?.Total || 0;
     x.Reservado = old?.Reservado || 0;
   }
@@ -234,16 +261,64 @@ export function apply(
         !x.Tipo.toLowerCase().includes("exclusivamente pessoal"),
       "Licença pessoal não autoriza comércio",
     );
+  if (k === "Tipos") {
+    ensure(
+      !types.some((t) => norm(t) === norm(x.Nome)) &&
+        !d.Tipos.some((t) => t.id !== id && norm(t.Nome) === norm(x.Nome)),
+      "Material já cadastrado",
+    );
+    if (old && old.Nome !== x.Nome)
+      ensure(
+        !d.Filamentos.some((r) => r.Material === old.Nome) &&
+          !d.Produtos.some((p) =>
+            p.Composição?.some((m) => m.Material === old.Nome),
+          ),
+        "Material em uso. Arquive em vez de renomear.",
+      );
+  }
   if (k === "Filamentos") {
+    for (const c of [x.Hexadecimal, x.Secundária])
+      ensure(!c || /^#[0-9a-f]{6}$/i.test(c), "Cor inválida • use #RRGGBB");
+    ensure(!x.Efeito || effects.includes(x.Efeito), "Acabamento inválido");
+    if (old?.Reservado)
+      ensure(
+        ["Material", "Marca", "Cor", "Código"].every((t) => old[t] === x[t]),
+        "Carretel reservado",
+      );
+    const count = Number(input.Unidades ?? 1);
+    ensure(
+      Number.isInteger(count) &&
+        count >= 1 &&
+        count <= 100 &&
+        (!id || count === 1),
+      "Use de 1 a 100 carretéis",
+    );
+    if (count > 1) {
+      for (let i = 1; i <= count; i++)
+        apply(
+          d,
+          {
+            kind: k,
+            row: { ...input, Unidades: 1, Código: x.Código + "-" + i },
+          },
+          user,
+        );
+      return;
+    }
     ensure(
       x.Original > 0 &&
         x.Restante <= x.Original &&
         (x.Situação === "Aberto" || x.Original === x.Restante),
       "Peso ou situação inválida",
     );
+    ensure(
+      input.Valor !== "" && input.Valor != null,
+      "Informe o valor do carretel ou zero.",
+    );
+    registerReel(d, x, old, input);
     if (old)
       ensure(
-        ["Original", "Restante", "Valor"].every((t) => x[t] === old[t]),
+        ["Original", "Restante"].every((t) => x[t] === old[t]),
         "Use Estoque para ajustes",
       );
     else {
@@ -251,11 +326,14 @@ export function apply(
       x.Restante = 0;
       d[k].unshift(x);
       move(ref, q, "Aquisição");
+      refresh(d, x.Filamento, input.Atualizar);
       return;
     }
   }
   if (k === "Estoque") {
     ensure(!id && x.Quantidade > 0);
+    if (x.Motivo.startsWith("Ajuste"))
+      ensure(x.Observações, "Justifique o ajuste");
     let r = ["Reserva", "Liberação"].includes(x.Motivo);
     ensure(!r || find("Produtos", x.Item));
     let q =
@@ -264,6 +342,7 @@ export function apply(
         ? 1
         : -1);
     move(x.Item, r ? 0 : q, x.Motivo, r ? q : 0);
+    refreshWeightedCosts();
     return;
   }
   if (k === "Produção") {
@@ -273,50 +352,43 @@ export function apply(
     );
     if (old)
       ensure(
-        old.Produto === x.Produto &&
+        old.Quantidade === x.Quantidade &&
+          old.Produto === x.Produto &&
           old.Impressora === x.Impressora &&
           old.Horas <= x.Horas,
       );
-    let ids = new Set();
-    x.Custo = x.OutrosCustos;
-    for (let m of x.Materiais) {
-      ensure(!ids.has(m.Carretel), "Agrupe por carretel");
-      ids.add(m.Carretel);
-      let a = find("Filamentos", m.Carretel),
-        prior = old?.Materiais.find((y: any) => y.Carretel === m.Carretel);
-      ensure(
-        m.Consumo >= (prior?.Consumo || 0) &&
-          m.Desperdício >= (prior?.Desperdício || 0),
-        "Consumo acumulado não pode diminuir",
-      );
-      let delta =
-        m.Consumo +
-        m.Desperdício -
-        (prior?.Consumo || 0) -
-        (prior?.Desperdício || 0);
-      if (x.Estado === "Em produção" && old?.Estado !== "Em produção")
-        ensure(
-          Math.round(
-            (a.Restante + (prior?.Consumo || 0) + (prior?.Desperdício || 0)) *
-              1000,
-          ) >= Math.round(m.Previsto * 1000),
-          "Material insuficiente para iniciar",
+    if (!old) {
+      const parts = find("Produtos", x.Produto).Composição || [];
+      if (parts.length) {
+        const ids = new Set(
+          x.Materiais.map((m) => find("Filamentos", m.Carretel)?.Filamento),
         );
-      if (delta > 1e-7) move(a.id, -+delta.toFixed(3), "Consumo");
-      x.Custo += (a.Valor * (m.Consumo + m.Desperdício)) / a.Original;
+        ensure(
+          parts.every((l) => l.Filamento && ids.has(l.Filamento)) &&
+            [...ids].every((id) => parts.some((l) => l.Filamento === id)),
+          "Confira os filamentos da composição",
+        );
+      }
     }
-    ensure(
-      !old ||
-        old.Materiais.every(
-          (m: any) => ids.has(m.Carretel) || (!m.Consumo && !m.Desperdício),
-        ),
-    );
-    x.Custo = cents(x.Custo) / 100;
-    if (x.Estado === "Aguardando")
-      ensure(
-        !sum(x.Materiais, "Consumo") && !sum(x.Materiais, "Desperdício"),
-        "Inicie a produção para registrar consumo",
-      );
+    const { prior, changes } = plan(d, x, old);
+    if (old?.ConflitoReserva) x.ConflitoReserva = false;
+    if (!finished.includes(x.Estado)) {
+      const product = find("Produtos", x.Produto);
+      if (product.Revisar)
+        ensure(
+          !product.Material || !/[;|/,]/.test(product.Material),
+          "Confirme o material ambíguo no produto antes de reservar.",
+        );
+    }
+    for (const [i, m] of prior) {
+      const r = find("Filamentos", i);
+      r.Reservado = gram((r.Reservado || 0) - pending(m));
+    }
+    for (const { r, reserve, debit } of changes) {
+      r.Reservado = gram((r.Reservado || 0) + reserve);
+      if (debit) move(r.id, -debit, "Consumo • " + x.Estado);
+    }
+    refreshWeightedCosts();
     if (x.Estado !== "Aguardando") x.Início ||= today();
     if (finished.includes(x.Estado)) {
       x.Conclusão ||= today();
@@ -379,6 +451,7 @@ export function apply(
         );
         Object.assign(m, {
           Custo: a.Custo,
+          CustoConfirmado: !!a.Precificação,
           SKU: a.SKU,
           Categoria: a.Categoria,
           Licença: a.Licença,
@@ -436,6 +509,16 @@ export function apply(
       "Valor e data já registrados",
     );
   if (k === "Financeiro" && old) x = { ...old, Situação: x.Situação };
+  const changed = k === "Filamentos" && old?.Valor !== x.Valor;
   if (old) Object.assign(old, x);
   else d[k].unshift(x);
+  if (changed) refresh(d, x.Filamento, input.Atualizar);
+  if (old && ["Impressoras", "Canais", "Licenças"].includes(k))
+    refresh(d, undefined, undefined, (p) =>
+      k === "Licenças"
+        ? p.Licença === id
+        : k === "Canais"
+          ? p.Precificação?.canal === id
+          : p.Precificação?.impressora === id,
+    );
 }

@@ -1,3 +1,5 @@
+import { Field } from "../../components/Forms.tsx";
+import { estimate } from "../../domain/filaments.ts";
 import { useState } from "react";
 import { simulateCollection } from "./simulation.ts";
 import { money, currencySymbol } from "../../domain/reports.ts";
@@ -52,6 +54,10 @@ export function CollectionMetrics({ data, r, product }: any) {
   const n = Number(quantity);
   const valid = Number.isInteger(n) && n >= 1 && n <= 100000;
   const price = offer === "" ? null : Number(offer);
+  const quote = estimate(
+    data.Filamentos,
+    r.products.flatMap((p) => p.Composição ?? [p]),
+  );
   const s = simulateCollection(r.products, data.Filamentos, n, price, fee);
   const name = (p) => (p ? p.Nome + " · " + p.SKU : "—");
   const units = (p) => (p ? name(p) + " (" + r.sold.get(p.id) + " un.)" : "—");
@@ -74,6 +80,10 @@ export function CollectionMetrics({ data, r, product }: any) {
           <div className="cards" aria-live="polite">
             <Metric label="Total de peças" value={s.pieces} />
             <Metric label="Custo de produção" value={cash(s.cost)} />
+            <Metric
+              label="Cotação dos filamentos (sem somar ao custo)"
+              value={quote == null || !s.materials ? "—" : money(quote * n)}
+            />
             <Metric label="Preço total de venda" value={cash(s.sales)} />
             <Metric
               label="Lucro estimado"
@@ -111,7 +121,7 @@ export function CollectionMetrics({ data, r, product }: any) {
           kit completo. A simulação não altera preços nem estoque.
         </p>
         <div className="grid">
-          <label>
+          <Field>
             Quantidade de coleções
             <input
               type="number"
@@ -121,8 +131,8 @@ export function CollectionMetrics({ data, r, product }: any) {
               value={quantity}
               onChange={(e) => Q(e.target.value)}
             />
-          </label>
-          <label>
+          </Field>
+          <Field>
             Preço promocional por kit ({currencySymbol()})
             <input
               type="number"
@@ -132,8 +142,8 @@ export function CollectionMetrics({ data, r, product }: any) {
               value={offer}
               onChange={(e) => O(e.target.value)}
             />
-          </label>
-          <label>
+          </Field>
+          <Field>
             Canal de venda
             <select
               aria-label="Canal de venda"
@@ -147,7 +157,7 @@ export function CollectionMetrics({ data, r, product }: any) {
                 </option>
               ))}
             </select>
-          </label>
+          </Field>
         </div>
         {!valid && (
           <p role="alert">Informe de 1 a 100.000 coleções inteiras.</p>

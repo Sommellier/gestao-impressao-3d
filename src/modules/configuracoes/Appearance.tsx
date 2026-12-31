@@ -1,3 +1,4 @@
+import { Upload, Field, RequiredNote } from "../../components/Forms.tsx";
 import React, { useState, useEffect } from "react";
 import { LayoutDashboard, Package, Check, ImagePlus } from "lucide-react";
 import {
@@ -205,6 +206,7 @@ export function Appearance({ published, update, api, file }: any) {
   }
   return (
     <section className="appearance">
+      <RequiredNote />
       <div className="brandLayout">
         <fieldset disabled={busy}>
           <article>
@@ -214,7 +216,7 @@ export function Appearance({ published, update, api, file }: any) {
               slogan: "Subtítulo ou slogan",
               title: "Título da aplicação",
             }).map(([k, label]) => (
-              <label key={k}>
+              <Field key={k}>
                 {label}
                 <input
                   maxLength={80}
@@ -222,7 +224,7 @@ export function Appearance({ published, update, api, file }: any) {
                   value={draft[k]}
                   onChange={(e) => change({ [k]: e.target.value })}
                 />
-              </label>
+              </Field>
             ))}
             <p>PNG, JPG, WEBP ou SVG simples, até 2 MB por imagem.</p>
             {Object.entries(assets).map(([k, label]) => (
@@ -232,11 +234,10 @@ export function Appearance({ published, update, api, file }: any) {
                 ) : (
                   <ImagePlus />
                 )}
-                <label>
+                <Field>
                   {label}
-                  <input
+                  <Upload
                     aria-label={label}
-                    type="file"
                     accept="image/png,image/jpeg,image/webp,image/svg+xml"
                     onChange={(e) => {
                       const f = e.target.files?.[0];
@@ -244,7 +245,7 @@ export function Appearance({ published, update, api, file }: any) {
                       if (f) upload(k, f);
                     }}
                   />
-                </label>
+                </Field>
                 {draft[k] && (
                   <button
                     aria-label={"Remover " + label}
@@ -258,7 +259,7 @@ export function Appearance({ published, update, api, file }: any) {
           </article>
           <article>
             <h2>Paleta de cores</h2>
-            <label>
+            <Field>
               Tema
               <select
                 aria-label="Tema"
@@ -274,7 +275,7 @@ export function Appearance({ published, update, api, file }: any) {
                   <option key={t}>{t}</option>
                 ))}
               </select>
-            </label>
+            </Field>
             <div className="swatches">
               {Object.entries(colorNames).map(([key, label]) => {
                 const value = draft.colors[key];
@@ -285,7 +286,7 @@ export function Appearance({ published, update, api, file }: any) {
                   });
                 return (
                   <div key={key}>
-                    <label htmlFor={"hex-" + key}>{label}</label>
+                    <Field htmlFor={"hex-" + key}>{label}</Field>
                     <div>
                       <input
                         type="color"

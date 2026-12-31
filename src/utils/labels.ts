@@ -6,6 +6,8 @@ export const title = (x: any) =>
       : x?.Nome || x?.Modelo || "#" + x?.id;
 const labels: any = {
   SKU: "SKU",
+  PrevistoMaterial: "Material previsto",
+  CustoMaterial: "Material real",
   id: "Nº",
   Variação: "Produto base",
   Taxas: "Taxas adicionais (R$)",

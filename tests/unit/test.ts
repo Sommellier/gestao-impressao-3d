@@ -1,3 +1,5 @@
+import "./pricing.ts";
+import "./filaments.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { defaults } from "../fixtures/price-fixture.ts";
@@ -54,15 +56,20 @@ test("ordens e estornos", () => {
     Impressora: 4,
     Quantidade: 2,
     Estado: "Em produção",
-    Materiais: [2, 3].map((Carretel) => ({ Carretel, Consumo: 25 })),
+    Materiais: [2, 3].map((Carretel) => ({ Carretel, Previsto: 25 })),
   };
   save("Produção", o);
   let id = d.Produção[0].id;
   save("Produção", o, id);
-  assert.equal(d.Estoque.length, 2);
+  assert.equal(d.Estoque.length, 0);
+  assert.equal(available(d.Filamentos[0]), 75);
+  assert.equal(d.Filamentos[0].Restante, 100);
   assert.throws(() =>
     save("Produção", { ...o, Materiais: [{ Carretel: 2, Consumo: 200 }] }),
   );
+  Object.assign(o, {
+    Materiais: o.Materiais.map((m) => ({ ...m, Consumo: 25 })),
+  });
   save(
     "Produção",
     { ...o, Estado: "Parcialmente concluída", Aprovadas: 1, Defeituosas: 1 },
