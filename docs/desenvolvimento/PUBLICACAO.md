@@ -4,6 +4,7 @@ Uma execução verde de **Instaladores** confirma que o pacote passou pelos ensa
 
 ## Antes de iniciar
 
+- [ ] Use uma versão superior a 2.1.1 para publicar a [Licença Sommellier](../../LICENSE). Confira a licença nos instaladores, o aviso da distribuição anterior e os avisos das dependências. Preserve as tags e os pacotes já publicados.
 - [ ] Prepare a versão semântica em uma branch. Use `npm version patch --no-git-tag-version` para correções, minor para recursos compatíveis ou major para incompatibilidades.
 - [ ] Escreva a entrada da versão em [CHANGELOG.md](../../CHANGELOG.md) e atualize as notas em src/config/program.ts. Não crie a tag antecipadamente.
 - [ ] Execute [os testes](TESTES.md), incluindo migração, instalação limpa e restauração. Revise a privacidade das telas, pacotes e logs. Corrija alertas altos e críticos.

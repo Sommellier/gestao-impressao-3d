@@ -1,21 +1,68 @@
-MIT License
+Licença Sommellier de Uso Gratuito e Distribuição Gratuita
+Versão 1.0
 
 Copyright (c) 2026 Sommellier
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Abrangência
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Esta licença rege o código e a documentação próprios do Sistema de Gestão
+de Impressão 3D disponibilizados sob estes termos, incluindo sua distribuição
+em código-fonte, executáveis, instaladores e serviços hospedados. A palavra
+“Programa” abrange também cópias e versões modificadas, integrais ou parciais,
+na medida em que contenham material protegido por esta licença.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. Uso gratuito
+
+Qualquer pessoa ou organização pode usar, instalar, executar, estudar,
+copiar e modificar o Programa gratuitamente, em qualquer país, para fins
+pessoais, educacionais, profissionais ou empresariais. A autorização é
+não exclusiva e vale enquanto forem cumpridas estas condições.
+
+É permitido usar o Programa em uma empresa com fins lucrativos e cobrar
+pelos produtos fabricados e serviços prestados com seu auxílio. Os dados
+do usuário e os resultados da sua atividade não ficam sujeitos a esta
+licença pelo simples uso do Programa.
+
+3. Proibição de venda e de acesso pago
+
+É proibido vender, revender, alugar, licenciar mediante pagamento ou
+exigir qualquer contraprestação direta ou indireta pelo fornecimento,
+download, instalação obrigatória, ativação, atualização, uso, acesso ou
+desbloqueio do Programa ou de funcionalidades dele.
+
+A proibição inclui cobrança única ou recorrente, assinatura, mensalidade,
+tarifa por usuário ou uso, hospedagem paga do Programa como serviço (SaaS),
+doação obrigatória e inclusão como parte de oferta paga, mesmo sem preço
+individual discriminado. Aplica-se também a cópias com outra marca ou nome,
+adaptações, traduções, forks e versões com funcionalidades acrescentadas.
+
+Serviços independentes e opcionais, como treinamento e suporte, podem ser
+remunerados somente quando o pagamento não for condição para obter, usar
+ou acessar o Programa e não encobrir cobrança pelo próprio Programa.
+
+4. Compartilhamento
+
+É permitido disponibilizar gratuitamente o Programa, original ou modificado,
+inclusive pela internet. Quem o distribuir ou oferecer acesso deve manter
+os créditos e avisos de direitos autorais, fornecer esta licença aos
+destinatários, identificar as alterações realizadas e preservar estas
+condições nas versões derivadas. Não é permitido apresentar uma modificação
+como versão oficial sem autorização do titular.
+
+5. Direitos anteriores e componentes independentes
+
+Esta licença não revoga direitos já concedidos em versões anteriores.
+Os componentes de terceiros permanecem sujeitos às respectivas licenças.
+Preserve os avisos aplicáveis em docs/licenses e docs/seguranca/TERCEIROS.md.
+Nenhuma disposição limita os direitos de modificar ou substituir bibliotecas
+ou de realizar engenharia reversa para depurar essas modificações conforme
+as licenças aplicáveis. Não são concedidos direitos sobre marcas ou sobre
+modelos, imagens, documentos ou outros conteúdos de terceiros.
+
+6. Responsabilidade e término
+
+O Programa é oferecido no estado em que se encontra, sem garantia de
+adequação a uma finalidade específica. Na extensão permitida pela legislação
+aplicável, os titulares não respondem por perdas decorrentes de seu uso.
+O descumprimento das condições encerra as permissões concedidas por esta
+licença. Permanecem assegurados os direitos que a lei não permite excluir.

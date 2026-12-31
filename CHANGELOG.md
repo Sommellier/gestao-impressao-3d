@@ -1,5 +1,9 @@
 # Histórico
 
+## Alterações ainda não publicadas
+
+A [Licença Sommellier](LICENSE) permite o uso gratuito em empresas e proíbe a venda do programa e o acesso pago, inclusive em versões modificadas. A mudança preserva os direitos das versões já distribuídas.
+
 ## 2.1.1 · primeira distribuição pública
 Licença MIT para o código próprio, avisos de terceiros nos instaladores, guias de instalação e contribuição, capturas com dados de demonstração e CI separada da publicação. O aplicativo avisa quando ainda não há versão estável. Correções na verificação das dependências e na validação dos pacotes. Sem mudança de esquema ou das regras de preço.
 
